@@ -44,3 +44,4 @@ napra. A teszt ezekhez méri a TypeScript változatot.
   egyenleget mutatja. A részletek és a nap kihagyása fekvő helyzetben vagy tableten érhető el.
 - A félkész főzés és a bevásárlólista pipái a `localStorage`-ban vannak, minden más az IndexedDB-ben.
 - Mentés fájlba és szinkron a készülékek között még nincs.
+  A szinkron terve: [docs/szinkron-terv.md](docs/szinkron-terv.md).
