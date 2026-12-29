@@ -235,13 +235,50 @@ test('the button on the Mac brings both sides to the same state', async () => {
   await line.close();
 });
 
+test('with two devices, one press gives each of them what the other one has', async () => {
+  const known: Record<string, Map<string, number>> = {
+    a: new Map([['2027-02-01', 40]]),
+    c: new Map([['2027-02-02', 41]]),
+  };
+  const lines = [];
+
+  for (const [id, days] of Object.entries(known)) {
+    const invitation = await invite();
+    const line = await phone(invitation, async (type, body) => {
+      if (type === 'your-index') return { days: [...days] };
+      const { give, want } = body as ExchangeRequest;
+      const records = {
+        days: (want.days ?? []).flatMap((date) => day(String(date), days.get(String(date))!).days!),
+      };
+      for (const { date, modified } of give.days ?? []) days.set(date, modified);
+      return { records, saved: give.days?.length ?? 0 };
+    });
+    await line.wire.ask('pair', { code: invitation.code, device: id, key: KEY, name: id });
+    lines.push(line);
+  }
+
+  const results = JSON.parse((await ask('POST', '/api/sync')).text) as SyncResult[];
+  assert.deepEqual(
+    results.map(({ outcome }) => outcome),
+    ['done', 'done'],
+  );
+  const everything = new Map((await storedDays()).map(({ date, modified }) => [date, modified]));
+  assert.equal(everything.get('2027-02-01'), 40);
+  assert.equal(everything.get('2027-02-02'), 41);
+  for (const days of Object.values(known))
+    assert.deepEqual([...days].sort(), [...everything].sort());
+
+  for (const line of lines) await line.close();
+  await ask('DELETE', '/api/devices/c');
+});
+
 test('a device that is not here is reported, and everything survives a restart', async () => {
   await program.close();
   program = await begin();
 
   const [result] = JSON.parse((await ask('POST', '/api/sync')).text) as SyncResult[];
   assert.equal(result.outcome, 'missing');
-  assert.equal((await storedDays()).length, 3);
+  assert.equal((await storedDays()).length, 5);
   assert.equal((await readdir(join(folder, 'mentesek'))).length, 1);
 
   const line = await phone(await invite());
