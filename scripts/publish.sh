@@ -29,4 +29,5 @@ tree=$(
 )
 commit=$(git commit-tree "$tree" ${parent:+-p "$parent"} -m "Release $(git rev-parse --short HEAD)")
 
-git push origin "$commit:refs/heads/gh-pages"
+# Sent in one piece: above the default 1 MB git streams it, and GitHub answered that with a 408.
+git -c http.postBuffer=52428800 push origin "$commit:refs/heads/gh-pages"
