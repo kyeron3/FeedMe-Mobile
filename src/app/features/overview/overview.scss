@@ -371,3 +371,116 @@ td.week-total {
   white-space: nowrap;
   border: 0;
 }
+
+@media (pointer: coarse) {
+  .exclude {
+    width: 32px;
+    height: 32px;
+
+    --mat-icon-button-state-layer-size: 32px;
+  }
+}
+
+/* Telefonon allva a het nap kifer egymas mellett, ha a cellaban csak a nap es az egyenlege
+   marad; a het osszege a sora ala kerul. A tobbi szam es a kihagyo gomb elforditva latszik. */
+@media (max-width: 640px) {
+  .month-header {
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .month-nav {
+    flex: 1 1 100%;
+    padding: 0;
+  }
+
+  .month-label {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .month-totals {
+    flex: 1 1 100%;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .op {
+    display: none;
+  }
+
+  .total-box {
+    flex: 1 1 calc(50% - 4px);
+    min-width: 0;
+  }
+
+  .calendar-card {
+    padding: 6px;
+  }
+
+  .calendar {
+    display: block;
+    min-width: 0;
+
+    thead,
+    tbody {
+      display: block;
+    }
+
+    tr {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 3px;
+      margin-bottom: 8px;
+    }
+
+    .week-number,
+    thead .week-total {
+      display: none;
+    }
+
+    thead th {
+      padding: 4px 0;
+      font-size: 11px;
+    }
+  }
+
+  .day {
+    height: 52px;
+  }
+
+  .day-link {
+    align-items: center;
+    padding: 4px 1px;
+  }
+
+  .figure,
+  .exclude {
+    display: none;
+  }
+
+  .day-balance {
+    align-self: center;
+    padding: 1px 3px;
+    font-size: 11px;
+    letter-spacing: -0.2px;
+  }
+
+  .calendar td.week-total {
+    grid-column: 1 / -1;
+    width: auto;
+    height: auto;
+  }
+
+  .week-box {
+    flex-flow: row wrap;
+    align-items: baseline;
+    justify-content: flex-start;
+    gap: 2px 10px;
+    padding: 4px 10px;
+  }
+
+  .week-balance {
+    font-size: 13px;
+  }
+}

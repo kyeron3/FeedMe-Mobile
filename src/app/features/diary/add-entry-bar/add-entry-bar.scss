@@ -61,6 +61,41 @@ mat-form-field {
   margin-left: auto;
 }
 
+/* Telefonon ket mezo fer egy sorba, a mentes pedig a teljes szelessegben alul. */
+@media (max-width: 640px) {
+  .add-bar {
+    gap: 8px;
+  }
+
+  mat-form-field {
+    &.food {
+      flex: 1 1 100%;
+    }
+
+    &.mode {
+      flex: 1 1 140px;
+    }
+
+    &.amount {
+      flex: 0 1 120px;
+    }
+
+    &.meal {
+      flex: 1 1 130px;
+    }
+  }
+
+  .preview {
+    flex: 1 1 130px;
+  }
+
+  .actions {
+    flex: 1 1 100%;
+    justify-content: space-between;
+    margin: 0;
+  }
+}
+
 .error {
   margin: 8px 0 0;
   color: var(--mat-sys-error);

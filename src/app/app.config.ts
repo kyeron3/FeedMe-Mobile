@@ -1,8 +1,14 @@
 import { registerLocaleData } from '@angular/common';
 import localeHu from '@angular/common/locales/hu';
-import { ApplicationConfig, LOCALE_ID, provideBrowserGlobalErrorListeners } from '@angular/core';
+import {
+  ApplicationConfig,
+  isDevMode,
+  LOCALE_ID,
+  provideBrowserGlobalErrorListeners,
+} from '@angular/core';
 import { MAT_DATE_LOCALE, provideNativeDateAdapter } from '@angular/material/core';
-import { provideRouter, withHashLocation } from '@angular/router';
+import { provideRouter, withHashLocation, withInMemoryScrolling } from '@angular/router';
+import { provideServiceWorker } from '@angular/service-worker';
 import { routes } from './app.routes';
 
 // Drives the number and date pipes: decimal comma, Hungarian month and day names.
@@ -13,7 +19,13 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     // Pages live behind a #: the app is a handful of plain files that any web host can serve, from
     // any folder, without having to know its routes.
-    provideRouter(routes, withHashLocation()),
+    provideRouter(
+      routes,
+      withHashLocation(),
+      withInMemoryScrolling({ scrollPositionRestoration: 'top' }),
+    ),
+    // Keeps a copy of the app's own files on the device, which is what lets it start offline.
+    provideServiceWorker('ngsw-worker.js', { enabled: !isDevMode() }),
     provideNativeDateAdapter(),
     { provide: LOCALE_ID, useValue: 'hu' },
     { provide: MAT_DATE_LOCALE, useValue: 'hu-HU' },

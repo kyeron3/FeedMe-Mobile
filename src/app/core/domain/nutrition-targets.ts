@@ -88,8 +88,7 @@ function bmrOf(body: Body, age: number, weightKg: number): number {
   const leanKg = leanMass(body, weightKg);
   if (leanKg !== null) return 370 + 21.6 * leanKg;
 
-  const mifflin =
-    10 * weightKg + 6.25 * body.heightCm - 5 * age + (body.sex === 'Male' ? 5 : -161);
+  const mifflin = 10 * weightKg + 6.25 * body.heightCm - 5 * age + (body.sex === 'Male' ? 5 : -161);
   return Math.max(0, mifflin);
 }
 

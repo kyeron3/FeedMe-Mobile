@@ -3,8 +3,10 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
+import { RouterLink } from '@angular/router';
 import { Recipe } from '../../core/api/models';
 import { ConfirmDialog, ConfirmDialogData } from '../../shared/confirm-dialog/confirm-dialog';
+import { remembered } from '../../shared/remembered';
 import { sumNutrients } from '../../shared/nutrition';
 import { IngredientLine } from '../../shared/ingredient-line';
 import { IngredientBar } from '../../shared/ingredient-bar/ingredient-bar';
@@ -19,7 +21,14 @@ import { SaveRecipeDialog, SaveRecipeDialogData } from './save-recipe-dialog/sav
  * so abandoning a dish costs nothing and leaves nothing behind.
  */
 @Component({
-  imports: [DecimalPipe, MatButtonModule, MatIconModule, IngredientBar, IngredientTable],
+  imports: [
+    DecimalPipe,
+    MatButtonModule,
+    MatIconModule,
+    IngredientBar,
+    IngredientTable,
+    RouterLink,
+  ],
   selector: 'fm-cooking',
   styleUrl: './cooking.scss',
   templateUrl: './cooking.html',
@@ -27,13 +36,14 @@ import { SaveRecipeDialog, SaveRecipeDialogData } from './save-recipe-dialog/sav
 export class Cooking {
   private readonly dialog = inject(MatDialog);
 
-  protected readonly ingredients = signal<IngredientLine[]>([]);
+  /** Remembered on the device, so the pot is still there after the phone was put down. */
+  protected readonly ingredients = remembered<IngredientLine[]>('pot', []);
 
   /** Names the recipe that was just saved, so the page can confirm where it went. */
   protected readonly saved = signal<Recipe | null>(null);
 
   /** Only ever increments, so a removed row's key is never handed to a later one. */
-  private nextKey = 1;
+  private nextKey = Math.max(0, ...this.ingredients().map((line) => line.key)) + 1;
 
   protected readonly totals = computed(() =>
     sumNutrients(this.ingredients().map((i) => i.nutrients)),
@@ -75,7 +85,7 @@ export class Cooking {
       });
   }
 
-  /** Asks first: the list is only in the browser, so discarding it cannot be undone. */
+  /** Asks first: the list is not a saved recipe yet, so discarding it cannot be undone. */
   protected confirmClear(): void {
     const data: ConfirmDialogData = {
       title: 'Eldobod a hozzávalókat?',

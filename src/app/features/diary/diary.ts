@@ -24,6 +24,7 @@ import { forkJoin } from 'rxjs';
 import { DiaryApi } from '../../core/api/diary-api';
 import { DailySummary } from '../../core/api/models';
 import { Notifications } from '../../core/notifications/notifications';
+import { injectCompact } from '../../shared/compact';
 import { fromIsoDate, toIsoDate } from '../../shared/dates';
 import { AddEntryBar } from './add-entry-bar/add-entry-bar';
 import { CopyDayDialog, CopyDayDialogData } from './copy-day-dialog/copy-day-dialog';
@@ -90,6 +91,14 @@ export class Diary {
   protected readonly editingMacro = signal<MacroKey | null>(null);
 
   private readonly macroBox = viewChild<ElementRef<HTMLInputElement>>('macroBox');
+
+  /**
+   * On a phone the needs and the macro boxes would push the food list two screens down, so they
+   * are folded behind a button there. A wide screen always shows them.
+   */
+  protected readonly compact = injectCompact();
+  protected readonly unfolded = signal(false);
+  protected readonly showDetails = computed(() => !this.compact() || this.unfolded());
 
   protected readonly savingNeeds = signal(false);
   protected readonly loading = signal(false);

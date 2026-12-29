@@ -55,3 +55,15 @@ td.num {
 .dish-row td {
   background: var(--mat-sys-surface-container-low);
 }
+
+@media (max-width: 640px) {
+  th,
+  td {
+    padding: 6px 4px;
+  }
+
+  th.num,
+  td.num {
+    padding-right: 4px;
+  }
+}

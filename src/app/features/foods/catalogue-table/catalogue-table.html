@@ -12,6 +12,16 @@
         @if (row.brand) {
           <span class="brand">{{ row.brand }}</span>
         }
+        @if (compact()) {
+          @if (row.category) {
+            <span class="brand">{{ row.category }}</span>
+          }
+          <span class="brand">
+            {{ row.per100g.proteinG | number: '1.0-1' }} F ·
+            {{ row.per100g.carbsG | number: '1.0-1' }} CH ·
+            {{ row.per100g.fatG | number: '1.0-1' }} Zs
+          </span>
+        }
       </td>
     </ng-container>
 
@@ -85,10 +95,10 @@
       </td>
     </ng-container>
 
-    <tr mat-header-row *matHeaderRowDef="columns"></tr>
+    <tr mat-header-row *matHeaderRowDef="columns()"></tr>
     <tr
       mat-row
-      *matRowDef="let row; columns: columns"
+      *matRowDef="let row; columns: columns()"
       [class.dish-row]="row.kind === 'recipe'"
     ></tr>
   </table>

@@ -107,8 +107,7 @@ export class FoodItemsApi {
         .all('recipes')
         .find((recipe) => recipe.ingredients.some((line) => line.foodItemId === id));
 
-      if (usedBy)
-        throw conflict(`Nem törölhető, mert szerepel ebben a receptben: ${usedBy.name}.`);
+      if (usedBy) throw conflict(`Nem törölhető, mert szerepel ebben a receptben: ${usedBy.name}.`);
 
       await this.store.commit({ foods: [{ ...food, modified: this.store.now(), deleted: true }] });
     });
@@ -140,7 +139,8 @@ export class FoodItemsApi {
   private categories(): FoodCategory[] {
     const byKey = new Map<string, FoodCategory>();
 
-    for (const { key, name } of this.store.all('categories')) byKey.set(key, { name, foodCount: 0 });
+    for (const { key, name } of this.store.all('categories'))
+      byKey.set(key, { name, foodCount: 0 });
 
     for (const { category } of this.store.all('foods')) {
       if (!category) continue;

@@ -84,7 +84,33 @@
     </div>
   }
 
-  @if (summary(); as s) {
+  @if (compact()) {
+    <button
+      type="button"
+      class="details-toggle"
+      [attr.aria-expanded]="showDetails()"
+      (click)="unfolded.set(!unfolded())"
+    >
+      <span class="mini">
+        @for (item of progress() ?? []; track item.key) {
+          @if (item.key !== 'calories') {
+            <span class="mini-item" [class.on-track]="item.onTrack">
+              {{ item.label }}
+              <strong>
+                {{ item.consumed | number: '1.0-0' }} / {{ item.target | number: '1.0-0' }}
+                {{ item.unit }}
+              </strong>
+            </span>
+          }
+        } @empty {
+          Szükséglet, súly, makrók
+        }
+      </span>
+      <mat-icon>{{ showDetails() ? 'expand_less' : 'expand_more' }}</mat-icon>
+    </button>
+  }
+
+  @if (showDetails() && summary(); as s) {
     <!-- A nap sajat szuksegletei. A BMR szintet ir le, ezert kozvetlenul irodik felul; a NEAT
          es a HIT gyulik a nap folyaman, ezert mellettuk hozzaado mezo all. -->
     <div class="needs">
@@ -100,6 +126,7 @@
             type="number"
             min="0"
             step="any"
+            inputmode="decimal"
             [value]="dayBmr() ?? ''"
             [placeholder]="(s.targets?.bmr | number: '1.0-0') ?? 'profilból'"
             (input)="onBmrInput($event)"
@@ -204,7 +231,7 @@
     </div>
   }
 
-  @if (summary()) {
+  @if (showDetails() && summary()) {
     <!-- Ugyanaz a sav-forma, mint fent: celertek, eddig, elteres. A szin a szabalyt mondja meg,
          ami makronkent mas - lasd a szabalyokat a komponensben. -->
     <div class="macros">
@@ -251,6 +278,7 @@
                 type="number"
                 min="0"
                 step="any"
+                inputmode="decimal"
                 aria-label="Mai súly kg-ban"
                 [value]="macroValue('weight') ?? ''"
                 placeholder="kg"
@@ -312,6 +340,7 @@
                 type="number"
                 min="0"
                 step="any"
+                inputmode="decimal"
                 [attr.aria-label]="item.label + ' célérték'"
                 [value]="macroValue(item.key) ?? ''"
                 [placeholder]="(item.target | number: '1.0-1') ?? ''"

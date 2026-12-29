@@ -5,9 +5,13 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { Nutrients } from '../../core/api/models';
+import { injectCompact } from '../compact';
 import { IngredientLine } from '../ingredient-line';
 
 const BASE_COLUMNS = ['name', 'amount', 'calories', 'protein', 'carbs', 'fat'];
+
+/** On a phone the amount and the macros move under the name instead. */
+const COMPACT_COLUMNS = ['name', 'calories'];
 
 /**
  * What went into a dish, line by line, with the totals underneath. Used while the dish is being
@@ -30,7 +34,10 @@ export class IngredientTable {
 
   readonly removed = output<number>();
 
-  protected readonly columns = computed(() =>
-    this.removable() ? [...BASE_COLUMNS, 'actions'] : BASE_COLUMNS,
-  );
+  protected readonly compact = injectCompact();
+
+  protected readonly columns = computed(() => {
+    const columns = this.compact() ? COMPACT_COLUMNS : BASE_COLUMNS;
+    return this.removable() ? [...columns, 'actions'] : columns;
+  });
 }

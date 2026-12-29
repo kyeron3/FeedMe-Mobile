@@ -79,6 +79,25 @@
   flex: 0 1 200px;
 }
 
+@media (max-width: 640px) {
+  .toolbar-card {
+    padding: 12px;
+  }
+
+  .search {
+    flex: 1 1 100%;
+    max-width: none;
+  }
+
+  .category {
+    flex: 1 1 160px;
+  }
+
+  .manage-label {
+    flex: 1 1 100%;
+  }
+}
+
 .count {
   margin-left: auto;
   color: var(--fm-text-muted);

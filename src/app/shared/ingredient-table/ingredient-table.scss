@@ -20,3 +20,21 @@ td.num {
   font-weight: 600;
   border-top: 2px solid var(--fm-border);
 }
+
+.details {
+  display: block;
+  color: var(--fm-text-muted);
+  font: var(--mat-sys-body-small);
+}
+
+@media (max-width: 640px) {
+  th,
+  td {
+    padding: 6px 4px;
+  }
+
+  th.num,
+  td.num {
+    padding-right: 4px;
+  }
+}

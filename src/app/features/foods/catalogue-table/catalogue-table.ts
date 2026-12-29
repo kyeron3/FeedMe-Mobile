@@ -1,10 +1,11 @@
 import { DecimalPipe } from '@angular/common';
-import { Component, input, output } from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { FoodItem } from '../../../core/api/models';
+import { injectCompact } from '../../../shared/compact';
 import { CatalogueRow } from '../catalogue-row';
 
 /**
@@ -24,14 +25,12 @@ export class CatalogueTable {
   readonly edit = output<FoodItem>();
   readonly remove = output<FoodItem>();
 
-  protected readonly columns = [
-    'name',
-    'category',
-    'calories',
-    'protein',
-    'carbs',
-    'fat',
-    'servings',
-    'actions',
-  ];
+  protected readonly compact = injectCompact();
+
+  /** On a phone the category and the macros move under the name instead. */
+  protected readonly columns = computed(() =>
+    this.compact()
+      ? ['name', 'calories', 'actions']
+      : ['name', 'category', 'calories', 'protein', 'carbs', 'fat', 'servings', 'actions'],
+  );
 }

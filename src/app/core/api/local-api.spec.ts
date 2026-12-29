@@ -92,7 +92,9 @@ describe('the data services, on the device', () => {
 
   afterEach(async () => {
     // Releases the connection, or the next test could not delete the database.
-    const database = TestBed.inject(LocalDatabase) as unknown as { connection: Promise<IDBDatabase> };
+    const database = TestBed.inject(LocalDatabase) as unknown as {
+      connection: Promise<IDBDatabase>;
+    };
     (await database.connection)?.close();
   });
 
@@ -119,7 +121,11 @@ describe('the data services, on the device', () => {
     const medium = egg.servingSizes.find((serving) => serving.isDefault)!;
 
     await log({ foodItemId: egg.id, servingSizeId: medium.id, servingCount: 2 });
-    await log({ foodItemId: (await food('zabpehely')).id, quantityGrams: 50, mealType: 'Breakfast' });
+    await log({
+      foodItemId: (await food('zabpehely')).id,
+      quantityGrams: 50,
+      mealType: 'Breakfast',
+    });
     restart();
 
     const day = await get(diary().getDay(DAY));
@@ -150,7 +156,11 @@ describe('the data services, on the device', () => {
   });
 
   it('counts a planned entry only once it is ticked off', async () => {
-    const entry = await log({ foodItemId: (await food('banán')).id, quantityGrams: 100, isPlanned: true });
+    const entry = await log({
+      foodItemId: (await food('banán')).id,
+      quantityGrams: 100,
+      isPlanned: true,
+    });
 
     let day = await get(diary().getDay(DAY));
     expect([day.consumed.calories, day.planned.calories]).toEqual([0, 89]);
@@ -174,7 +184,9 @@ describe('the data services, on the device', () => {
     await log({ foodItemId: (await food('alma')).id, quantityGrams: 100 });
     const before = (await get(diary().getDay(DAY))).targets!.bmr;
 
-    const next = await get(diary().saveNeeds({ ...NEEDS, date: NEXT, weightKg: 78, neatKcal: 300 }));
+    const next = await get(
+      diary().saveNeeds({ ...NEEDS, date: NEXT, weightKg: 78, neatKcal: 300 }),
+    );
     expect(next.targets).toMatchObject({ bmr: 1725, tdee: 2025 });
     expect((await get(TestBed.inject(ProfileApi).get())).weightKg).toBe(78);
 
@@ -183,7 +195,10 @@ describe('the data services, on the device', () => {
     expect((await get(TestBed.inject(ProfileApi).get())).weightKg).toBe(78);
 
     expect((await get(diary().getDay(DAY))).targets!.bmr).toBe(before);
-    expect((await get(diary().getDay(NEXT))).previousWeight).toEqual({ date: '2027-01-02', kg: 81 });
+    expect((await get(diary().getDay(NEXT))).previousWeight).toEqual({
+      date: '2027-01-02',
+      kg: 81,
+    });
   });
 
   it('copies a day in order, and only onto an empty one', async () => {
@@ -246,10 +261,18 @@ describe('the data services, on the device', () => {
         ...apple,
         name: 'Alma (Jonagold)',
         nutrientsPer100g: { ...apple.nutrientsPer100g, calories: 60 },
-        servingSizes: [small, { ...medium, name: 'közepes darab' }, { ...small, id: null, name: 'pici' }],
+        servingSizes: [
+          small,
+          { ...medium, name: 'közepes darab' },
+          { ...small, id: null, name: 'pici' },
+        ],
       }),
     );
-    expect(edited.servingSizes.map((serving) => serving.name)).toEqual(['kicsi', 'közepes darab', 'pici']);
+    expect(edited.servingSizes.map((serving) => serving.name)).toEqual([
+      'kicsi',
+      'közepes darab',
+      'pici',
+    ]);
 
     const [entry] = (await get(diary().getDay(DAY))).meals[1].entries;
     expect(entry).toMatchObject({ name: 'Alma', servingName: 'közepes darab' });
@@ -284,7 +307,9 @@ describe('the data services, on the device', () => {
     });
 
     await get(recipes().delete(dish.id));
-    expect((await get(TestBed.inject(ShoppingApi).getList([DAY]))).unresolved).toEqual(['Csirkés rizs']);
+    expect((await get(TestBed.inject(ShoppingApi).getList([DAY]))).unresolved).toEqual([
+      'Csirkés rizs',
+    ]);
 
     const days = await get(TestBed.inject(ShoppingApi).getDays(DAY, '2027-01-06'));
     expect(days.map((day) => day.entries.length)).toEqual([1, 2, 0]);
@@ -297,7 +322,9 @@ describe('the data services, on the device', () => {
     await get(overview.setDayExcluded(NEXT, true));
 
     const days = await get(overview.getBalanceRange('2027-01-03', '2027-01-06'));
-    expect(days.map((day) => [day.consumedCalories, day.entryCount, day.excludedFromTotals])).toEqual([
+    expect(
+      days.map((day) => [day.consumedCalories, day.entryCount, day.excludedFromTotals]),
+    ).toEqual([
       [0, 0, false],
       [104, 1, false],
       [0, 0, true],
@@ -309,12 +336,20 @@ describe('the data services, on the device', () => {
   it('refuses amounts that make no sense', async () => {
     const { id } = await food('alma');
     for (const quantityGrams of [0, -5, NaN, 1e9, undefined])
-      expect((await failure(diary().create({ date: DAY, mealType: 'Lunch', foodItemId: id, quantityGrams }))).status).toBe(400);
+      expect(
+        (
+          await failure(
+            diary().create({ date: DAY, mealType: 'Lunch', foodItemId: id, quantityGrams }),
+          )
+        ).status,
+      ).toBe(400);
   });
 
   it('comes back after the phone has dropped the database connection', async () => {
     const { id } = await food('alma');
-    const database = TestBed.inject(LocalDatabase) as unknown as { connection: Promise<IDBDatabase> };
+    const database = TestBed.inject(LocalDatabase) as unknown as {
+      connection: Promise<IDBDatabase>;
+    };
     (await database.connection).close();
 
     await log({ foodItemId: id, quantityGrams: 100 });

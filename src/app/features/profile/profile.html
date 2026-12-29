@@ -38,13 +38,29 @@
 
       <mat-form-field>
         <mat-label>Magasság</mat-label>
-        <input matInput type="number" min="50" max="260" step="any" formControlName="heightCm" />
+        <input
+          matInput
+          type="number"
+          min="50"
+          max="260"
+          step="any"
+          inputmode="decimal"
+          formControlName="heightCm"
+        />
         <span matTextSuffix>cm</span>
       </mat-form-field>
 
       <mat-form-field>
         <mat-label>Testsúly</mat-label>
-        <input matInput type="number" min="20" max="400" step="any" formControlName="weightKg" />
+        <input
+          matInput
+          type="number"
+          min="20"
+          max="400"
+          step="any"
+          inputmode="decimal"
+          formControlName="weightKg"
+        />
         <span matTextSuffix>kg</span>
         @if (shownTargets(); as t) {
           <mat-hint>BMI {{ t.bmi }}</mat-hint>
@@ -59,7 +75,7 @@
       <span class="hint">A testzsírból számolt sovány tömeg alapján</span>
     </h2>
 
-    <div class="grid">
+    <div class="grid long-hints">
       <mat-form-field>
         <mat-label>Testzsír</mat-label>
         <input
@@ -68,6 +84,7 @@
           min="1"
           max="70"
           step="any"
+          inputmode="decimal"
           formControlName="bodyFatPercent"
         />
         <span matTextSuffix>%</span>
@@ -86,6 +103,7 @@
           min="500"
           max="5000"
           step="any"
+          inputmode="decimal"
           formControlName="bmrOverride"
           [placeholder]="(shownTargets()?.bmr | number: '1.0-0') ?? ''"
         />
@@ -115,8 +133,8 @@
     <h2 class="section-title">
       Napi cél
       <span class="hint">
-        A kalória a makrókból jön: fehérje 4 · szénhidrát 4 · zsír 9 kcal/g. Üresen hagyva az
-        adott nap TDEE-jéből számol.
+        A kalória a makrókból jön: fehérje 4 · szénhidrát 4 · zsír 9 kcal/g. Üresen hagyva az adott
+        nap TDEE-jéből számol.
       </span>
     </h2>
 
@@ -129,6 +147,7 @@
           min="0"
           max="1000"
           step="any"
+          inputmode="decimal"
           formControlName="targetProteinG"
         />
         <span matTextSuffix>g</span>
@@ -142,6 +161,7 @@
           min="0"
           max="2000"
           step="any"
+          inputmode="decimal"
           formControlName="targetCarbsG"
         />
         <span matTextSuffix>g</span>
@@ -155,6 +175,7 @@
           min="0"
           max="1000"
           step="any"
+          inputmode="decimal"
           formControlName="targetFatG"
         />
         <span matTextSuffix>g</span>
@@ -180,8 +201,8 @@
       <p class="warning">
         <mat-icon>info_outline</mat-icon>
         <span>
-          Ez az alapértelmezés. A naplóban naponta felülírható — edzésnapra például több
-          szénhidrát, anélkül hogy ez itt megváltozna.
+          Ez az alapértelmezés. A naplóban naponta felülírható — edzésnapra például több szénhidrát,
+          anélkül hogy ez itt megváltozna.
         </span>
       </p>
 

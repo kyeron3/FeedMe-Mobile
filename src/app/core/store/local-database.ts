@@ -99,6 +99,11 @@ function open(onLost: () => void): Promise<IDBDatabase> {
 
     request.onsuccess = () => {
       const db = request.result;
+
+      // Asks the browser not to clear this data when the device runs low on space. It decides by
+      // itself, without a question to the user; an app on the home screen normally gets it.
+      navigator.storage?.persist?.().catch(() => undefined);
+
       db.onclose = onLost;
       // Another tab wants to upgrade the database: step aside rather than block it.
       db.onversionchange = onLost;

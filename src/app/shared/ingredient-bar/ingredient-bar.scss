@@ -48,3 +48,27 @@ mat-form-field {
     color: var(--fm-text-muted);
   }
 }
+
+@media (max-width: 640px) {
+  .add-bar {
+    gap: 8px;
+  }
+
+  mat-form-field {
+    &.food {
+      flex: 1 1 100%;
+    }
+
+    &.mode {
+      flex: 1 1 140px;
+    }
+
+    &.amount {
+      flex: 0 1 120px;
+    }
+  }
+
+  .preview {
+    flex: 1 1 130px;
+  }
+}

@@ -1,14 +1,6 @@
 import { Clipboard } from '@angular/cdk/clipboard';
 import { DecimalPipe, formatDate, formatNumber } from '@angular/common';
-import {
-  Component,
-  computed,
-  effect,
-  inject,
-  LOCALE_ID,
-  signal,
-  untracked,
-} from '@angular/core';
+import { Component, computed, effect, inject, LOCALE_ID, signal, untracked } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatIconModule } from '@angular/material/icon';
@@ -19,6 +11,7 @@ import { MEAL_LABELS, SERVING_UNIT_LABELS } from '../../core/api/labels';
 import { ShoppingDay, ShoppingItem, ShoppingList } from '../../core/api/models';
 import { ShoppingApi } from '../../core/api/shopping-api';
 import { addDays, fromIsoDate, toIsoDate, today } from '../../shared/dates';
+import { remembered } from '../../shared/remembered';
 import { entryAmountLabel } from '../../shared/entry-labels';
 
 /** How many days are on screen at once. Five fit side by side without the cards getting cramped. */
@@ -63,6 +56,17 @@ interface ListGroup {
   lines: ListLine[];
 }
 
+/** What was crossed off, and the days whose list it was crossed off on. */
+interface CrossedOff {
+  days: string;
+  foods: number[];
+}
+
+/** The list without the item if it was there, with it if it was not. */
+function toggled<T>(items: readonly T[], item: T): T[] {
+  return items.includes(item) ? items.filter((other) => other !== item) : [...items, item];
+}
+
 @Component({
   imports: [
     DecimalPipe,
@@ -89,14 +93,25 @@ export class Shopping {
 
   /**
    * The days picked for the list. Kept apart from what is on screen, so paging the cards on to
-   * the weekend does not drop the weekdays already picked.
+   * the weekend does not drop the weekdays already picked. Remembered, like the ticks below: the
+   * phone goes in and out of the pocket all the way round the shop.
    */
-  protected readonly selected = signal<ReadonlySet<string>>(new Set());
+  private readonly picked = remembered<string[]>('shopping.days', []);
+
+  protected readonly selected = computed<ReadonlySet<string>>(() => new Set(this.picked()));
 
   protected readonly list = signal<ShoppingList | null>(null);
 
-  /** Foods crossed off while walking the aisles. Only on this screen, and only for this list. */
-  protected readonly ticked = signal<ReadonlySet<number>>(new Set());
+  /**
+   * Foods crossed off while walking the aisles, with the days they were crossed off for. A
+   * different set of days is a different list, so ticks made for another one do not count.
+   */
+  private readonly crossedOff = remembered<CrossedOff>('shopping.ticked', { days: '', foods: [] });
+
+  protected readonly ticked = computed<ReadonlySet<number>>(() => {
+    const { days, foods } = this.crossedOff();
+    return new Set(days === this.selectionKey() ? foods : []);
+  });
 
   protected readonly loadingDays = signal(false);
   protected readonly loadingList = signal(false);
@@ -174,7 +189,9 @@ export class Shopping {
     }
 
     return [...byCategory.entries()]
-      .sort(([a], [b]) => (a === NO_CATEGORY ? 1 : b === NO_CATEGORY ? -1 : a.localeCompare(b, 'hu')))
+      .sort(([a], [b]) =>
+        a === NO_CATEGORY ? 1 : b === NO_CATEGORY ? -1 : a.localeCompare(b, 'hu'),
+      )
       .map(([category, lines]) => ({
         category,
         lines: lines.sort((a, b) => a.name.localeCompare(b.name, 'hu')),
@@ -182,9 +199,17 @@ export class Shopping {
   });
 
   protected readonly itemCount = computed(() => this.list()?.items.length ?? 0);
-  protected readonly tickedCount = computed(() => this.ticked().size);
+  protected readonly tickedCount = computed(
+    () => this.list()?.items.filter((item) => this.ticked().has(item.foodItemId)).length ?? 0,
+  );
+
+  /** The picked days as one value, to tell one list from another. */
+  private readonly selectionKey = computed(() => [...this.selected()].sort().join(','));
 
   constructor() {
+    // Days remembered from last time that have since passed: nothing is bought for those.
+    this.picked.update((dates) => dates.filter((date) => date >= today()));
+
     // The cards follow the arrows.
     effect(() => {
       const start = this.start();
@@ -197,10 +222,6 @@ export class Shopping {
       const dates = [...this.selected()].sort();
 
       untracked(() => {
-        // A different set of days is a different list - whatever was crossed off belonged to
-        // the old one.
-        this.ticked.set(new Set());
-
         if (dates.length === 0) {
           this.list.set(null);
           return;
@@ -220,12 +241,7 @@ export class Shopping {
   }
 
   protected toggleDay(date: string): void {
-    this.selected.update((current) => {
-      const next = new Set(current);
-      if (next.has(date)) next.delete(date);
-      else next.add(date);
-      return next;
-    });
+    this.picked.update((dates) => toggled(dates, date));
   }
 
   /**
@@ -237,20 +253,15 @@ export class Shopping {
       .filter((card) => card.plannedCount > 0)
       .map((card) => card.date);
 
-    this.selected.update((current) => new Set([...current, ...withPlans]));
+    this.picked.update((dates) => [...new Set([...dates, ...withPlans])]);
   }
 
   protected clearSelection(): void {
-    this.selected.set(new Set());
+    this.picked.set([]);
   }
 
   protected toggleTicked(id: number): void {
-    this.ticked.update((current) => {
-      const next = new Set(current);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
+    this.crossedOff.set({ days: this.selectionKey(), foods: toggled([...this.ticked()], id) });
   }
 
   /**
@@ -301,19 +312,19 @@ export class Shopping {
   }
 
   private loadList(dates: string[]): void {
-    const key = dates.join(',');
+    const key = this.selectionKey();
 
     this.loadingList.set(true);
     this.error.set(null);
 
     this.api.getList(dates).subscribe({
       next: (list) => {
-        if ([...this.selected()].sort().join(',') !== key) return;
+        if (this.selectionKey() !== key) return;
         this.list.set(list);
         this.loadingList.set(false);
       },
       error: () => {
-        if ([...this.selected()].sort().join(',') !== key) return;
+        if (this.selectionKey() !== key) return;
         this.loadingList.set(false);
         this.error.set('A bevásárlólista összeállítása nem sikerült.');
       },

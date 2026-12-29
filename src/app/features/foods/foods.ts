@@ -20,7 +20,10 @@ import {
   recipeRow,
 } from './catalogue-row';
 import { CatalogueTable } from './catalogue-table/catalogue-table';
-import { CategoryFormDialog, CategoryFormDialogData } from './category-form-dialog/category-form-dialog';
+import {
+  CategoryFormDialog,
+  CategoryFormDialogData,
+} from './category-form-dialog/category-form-dialog';
 import { FoodFormDialog, FoodFormDialogData } from './food-form-dialog/food-form-dialog';
 
 /** Wait after the last keystroke before searching, so typing does not fire a request per letter. */

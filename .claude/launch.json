@@ -1,0 +1,25 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "feedme-mobile",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["start", "--", "--port", "6300"],
+      "port": 6300
+    },
+    {
+      "name": "feedme-mobile-offline",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "6400",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "dist/feedme-mobile/browser"
+      ],
+      "port": 6400
+    }
+  ]
+}

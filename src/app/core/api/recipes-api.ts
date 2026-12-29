@@ -74,7 +74,9 @@ export class RecipesApi {
       const recipe = this.store.live('recipes', id);
       if (!recipe) throw notFound('Ez a recept már nincs meg.');
 
-      await this.store.commit({ recipes: [{ ...recipe, modified: this.store.now(), deleted: true }] });
+      await this.store.commit({
+        recipes: [{ ...recipe, modified: this.store.now(), deleted: true }],
+      });
     });
   }
 

@@ -29,7 +29,8 @@ export function requireRange(
   max: number,
 ): void {
   if (value === null || value === undefined) return;
-  if (!(value >= min && value <= max)) throw invalid(`${label}: ${min} és ${max} közötti szám kell.`);
+  if (!(value >= min && value <= max))
+    throw invalid(`${label}: ${min} és ${max} közötti szám kell.`);
 }
 
 /** The trimmed text, refused when there is nothing in it or it is too long to be a name. */

@@ -122,6 +122,8 @@ html[data-theme='dark'] {
   --fm-radius: 10px;
   --fm-gap: 16px;
   --fm-content-max: 1100px;
+  /* Height of the phone's tab bar, which the page has to keep clear of. */
+  --fm-tab-bar: 56px;
 
   --fm-shadow: 0 1px 2px rgb(40 20 0 / 6%), 0 4px 14px rgb(40 20 0 / 6%);
   /* A faint light falling on the top edge of every card and button. */
@@ -169,6 +171,29 @@ html[data-theme='dark'] {
   box-sizing: border-box;
 }
 
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+/* No waiting to see whether a tap becomes a double-tap zoom, and no grey flash on every tap. */
+a,
+button,
+input,
+label,
+[role='button'] {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Safari zooms the page in when a box with smaller text than this gets the focus. */
+@media (pointer: coarse) {
+  input,
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}
+
 body {
   // Cards sit on a slightly recessed page background, so they read as raised.
   background-color: var(--fm-bg);
@@ -187,6 +212,17 @@ html[data-theme='dark'] body {
   background-repeat: no-repeat;
 }
 
+/* Installed on iOS the page runs up under the clock. This strip keeps the header's black behind it
+   once the header itself has scrolled away. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 950;
+  height: env(safe-area-inset-top);
+  background: #111;
+}
+
 /* Shared page building blocks. Kept global so every feature page starts from the same shape. */
 
 .card {
@@ -195,6 +231,12 @@ html[data-theme='dark'] body {
   border-radius: var(--fm-radius);
   box-shadow: var(--fm-shadow);
   padding: 20px;
+}
+
+@media (max-width: 640px) {
+  .card {
+    padding: 12px;
+  }
 }
 
 .page-title {
@@ -238,7 +280,8 @@ html[data-theme='dark'] body {
     box-shadow:
       inset 0 1px 0 rgb(255 255 255 / 50%),
       inset 0 -1px 0 rgb(0 0 0 / 22%),
-      0 3px 14px color-mix(
+      0 3px 14px
+        color-mix(
           in srgb,
           var(--mat-button-filled-container-color, var(--mat-sys-primary)) 55%,
           transparent

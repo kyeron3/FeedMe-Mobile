@@ -130,7 +130,9 @@ export class DiaryApi {
   delete(id: number): Observable<void> {
     return this.store.run(async () => {
       const entry = this.requireEntry(id);
-      await this.store.commit({ entries: [{ ...entry, modified: this.store.now(), deleted: true }] });
+      await this.store.commit({
+        entries: [{ ...entry, modified: this.store.now(), deleted: true }],
+      });
     });
   }
 

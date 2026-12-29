@@ -23,6 +23,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { MEAL_LABELS, MEAL_ORDER } from '../../../core/api/labels';
 import { MealGroup, Nutrients } from '../../../core/api/models';
 import { ConfirmDialog, ConfirmDialogData } from '../../../shared/confirm-dialog/confirm-dialog';
+import { injectCompact } from '../../../shared/compact';
 import { entryAmountLabel } from '../../../shared/entry-labels';
 
 /** One flattened diary line. Kept flat so sorting works without a custom accessor per column. */
@@ -89,17 +90,14 @@ export class DiaryTable {
 
   private readonly sort = viewChild(MatSort);
 
-  protected readonly columns = [
-    'eaten',
-    'meal',
-    'name',
-    'amount',
-    'calories',
-    'protein',
-    'carbs',
-    'fat',
-    'actions',
-  ];
+  protected readonly compact = injectCompact();
+
+  /** On a phone the meal, the amount and the macros move under the name instead. */
+  protected readonly columns = computed(() =>
+    this.compact()
+      ? ['eaten', 'name', 'calories', 'actions']
+      : ['eaten', 'meal', 'name', 'amount', 'calories', 'protein', 'carbs', 'fat', 'actions'],
+  );
 
   protected readonly filter = signal('');
   protected readonly dataSource = new MatTableDataSource<DiaryRow>([]);

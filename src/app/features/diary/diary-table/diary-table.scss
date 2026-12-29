@@ -78,3 +78,26 @@ td.eaten {
   color: var(--fm-text-muted);
   font-style: italic;
 }
+
+/* Telefonon a nev ala kerul, ami asztalon kulon oszlop. */
+.details {
+  display: block;
+  color: var(--fm-text-muted);
+  font: var(--mat-sys-body-small);
+}
+
+@media (max-width: 640px) {
+  .filter {
+    flex: 1 1 100%;
+  }
+
+  th,
+  td {
+    padding: 6px 4px;
+  }
+
+  th.num,
+  td.num {
+    padding-right: 4px;
+  }
+}

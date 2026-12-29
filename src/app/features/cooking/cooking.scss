@@ -12,8 +12,20 @@
   gap: 16px;
 }
 
+.earlier {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .earlier {
+    display: inline-flex;
+    margin-right: auto;
+  }
+}
+
 .head-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
 }

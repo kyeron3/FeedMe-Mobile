@@ -6,7 +6,8 @@
 .inner {
   max-width: var(--fm-content-max);
   margin: 0 auto;
-  padding: 0 var(--fm-gap);
+  padding: 0 calc(var(--fm-gap) + env(safe-area-inset-right)) 0
+    calc(var(--fm-gap) + env(safe-area-inset-left));
   display: flex;
   gap: 4px;
   list-style: none;
@@ -53,6 +54,74 @@ a {
     &::after {
       transform: scaleX(1);
       opacity: 1;
+    }
+  }
+}
+
+mat-icon,
+.short {
+  display: none;
+}
+
+/* Telefonon a menu alul van, ahol a huvelykujj eleri: ikon, alatta a rovid nev. Az also
+   safe-area a home-savnak marad ki. */
+@media (max-width: 640px) {
+  .nav-bar {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 900;
+    padding-bottom: env(safe-area-inset-bottom);
+    border-top: 1px solid var(--fm-border);
+    border-bottom: none;
+  }
+
+  .inner {
+    gap: 0;
+    padding: 0 4px;
+    overflow: visible;
+  }
+
+  li {
+    flex: 1 1 0;
+    min-width: 0;
+
+    &.wide-only {
+      display: none;
+    }
+  }
+
+  a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    height: var(--fm-tab-bar);
+    padding: 0;
+    font-size: 11px;
+
+    &::after {
+      top: 0;
+      bottom: auto;
+      border-radius: 0 0 3px 3px;
+    }
+  }
+
+  mat-icon,
+  .short {
+    display: block;
+  }
+
+  .long {
+    display: none;
+  }
+
+  /* A Korabbi fozesek a Fozes lapjarol nyilik, igy ott is ez a ful vilagit. */
+  .inner:has([data-page='/korabbi-fozesek'].active) [data-page='/fozes'] {
+    color: var(--fm-accent);
+
+    &::after {
+      transform: scaleX(1);
     }
   }
 }

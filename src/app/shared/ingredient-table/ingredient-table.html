@@ -2,8 +2,27 @@
   <table mat-table [dataSource]="ingredients()">
     <ng-container matColumnDef="name">
       <th mat-header-cell *matHeaderCellDef>Hozzávaló</th>
-      <td mat-cell *matCellDef="let row">{{ row.name }}</td>
-      <td mat-footer-cell *matFooterCellDef>Összesen</td>
+      <td mat-cell *matCellDef="let row">
+        {{ row.name }}
+        @if (compact()) {
+          <span class="details">{{ row.amountLabel }}</span>
+          <span class="details">
+            {{ row.nutrients.proteinG | number: '1.0-1' }} F ·
+            {{ row.nutrients.carbsG | number: '1.0-1' }} CH ·
+            {{ row.nutrients.fatG | number: '1.0-1' }} Zs
+          </span>
+        }
+      </td>
+      <td mat-footer-cell *matFooterCellDef>
+        Összesen
+        @if (compact()) {
+          <span class="details">{{ totalGrams() | number: '1.0-0' }} g</span>
+          <span class="details">
+            {{ totals().proteinG | number: '1.0-1' }} F · {{ totals().carbsG | number: '1.0-1' }} CH
+            · {{ totals().fatG | number: '1.0-1' }} Zs
+          </span>
+        }
+      </td>
     </ng-container>
 
     <ng-container matColumnDef="amount">

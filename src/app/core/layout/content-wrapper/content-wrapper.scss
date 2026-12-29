@@ -6,8 +6,17 @@
 
 .content {
   flex: 1;
+  min-width: 0;
   width: 100%;
   max-width: var(--fm-content-max);
   margin: 0 auto;
-  padding: 24px var(--fm-gap);
+  padding: 24px calc(var(--fm-gap) + env(safe-area-inset-right))
+    calc(24px + env(safe-area-inset-bottom)) calc(var(--fm-gap) + env(safe-area-inset-left));
+}
+
+@media (max-width: 640px) {
+  .content {
+    /* Alul a rogzitett menusor magassagaval tobb, kulonben az utolso sor ala bujna. */
+    padding: 12px 10px calc(20px + var(--fm-tab-bar) + env(safe-area-inset-bottom));
+  }
 }

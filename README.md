@@ -1,59 +1,46 @@
-# FeedmeClient
+# FeedMe Mobile
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.1.7.
+Étkezési napló, ami magán a telefonon vagy tableten fut. Nincs mögötte szerver és nincs
+bejelentkezés: minden adat a készüléken marad, és az app net nélkül is elindul.
 
-## Development server
+A felület a [FeedMe](https://github.com/kyeron3/FeedMe) projektből jön. Amit ott a C# szerver és az
+SQL Server csinál, azt itt az `src/app/core` végzi a készüléken.
 
-To start a local development server, run:
-
-```bash
-ng serve
-```
-
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## Futtatás
 
 ```bash
-ng generate component component-name
+npm install
+npm start          # http://localhost:4200
+npm test
+npm run build      # dist/feedme-mobile/browser
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+A kész mappa bármilyen sima fájlkiszolgálóról megy, almappából is. A telepítéshez és az offline
+működéshez HTTPS cím kell (vagy `localhost`).
 
-```bash
-ng generate --help
-```
+## Telepítés iPhone-ra és iPadre
 
-## Building
+Safariban nyisd meg a címet, majd Megosztás → Főképernyőhöz adás. Onnantól az ikonról indul.
 
-To build the project run:
+A kezdőképernyős app külön tárolót kap, nem azt, amit a Safari lap használ. Ezért az első adatot
+már az ikonról indítva érdemes felvinni. Az ikon törlésével az adat is törlődik.
 
-```bash
-ng build
-```
+## Felépítés
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+| Mappa         | Mi van benne                                                                                                                                                                      |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `core/store`  | Tárolás: IndexedDB, előtte memóriában tartott példány. Minden rekordon ott a módosítás ideje, és a törölt is megmarad megjelölve, hogy két készülék később összefésülhető legyen. |
+| `core/domain` | A számítások (BMR, TDEE, célok, receptek), ugyanazzal a kerekítéssel, mint a szerveren.                                                                                           |
+| `core/api`    | Amit a lapok hívnak. Ugyanazok a nevek és típusok, mint a FeedMe-ben, így a lapok közösek maradhatnak.                                                                            |
+| `core/update` | Szól, ha letöltődött az új verzió, és új napon frissen indítja az appot.                                                                                                          |
+| `features`    | A lapok.                                                                                                                                                                          |
 
-## Running unit tests
+A `src/testing/server-answers.json` az eredeti C# kód válaszait tartalmazza 300 véletlen profilra és
+napra. A teszt ezekhez méri a TypeScript változatot.
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+## Tudnivalók
 
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+- 640 képpontnál keskenyebb kijelzőn telefonos nézet van. Állítva az összesítő naptár csak a napi
+  egyenleget mutatja. A részletek és a nap kihagyása fekvő helyzetben vagy tableten érhető el.
+- A félkész főzés és a bevásárlólista pipái a `localStorage`-ban vannak, minden más az IndexedDB-ben.
+- Mentés fájlba és szinkron a készülékek között még nincs.

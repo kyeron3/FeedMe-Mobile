@@ -153,6 +153,13 @@ form {
   }
 }
 
+/* Itt mondatnyi a mezo alatti magyarazat, ami ket hasabban tobb sorba tornek es kilogna. */
+@media (max-width: 640px) {
+  .grid.long-hints {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .bmr-note {
   display: flex;
   align-items: center;

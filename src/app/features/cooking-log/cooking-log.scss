@@ -17,6 +17,12 @@
   min-width: 240px;
 }
 
+@media (max-width: 640px) {
+  .picker {
+    flex: 1 1 100%;
+  }
+}
+
 .summary {
   display: flex;
   flex-wrap: wrap;

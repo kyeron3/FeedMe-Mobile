@@ -1,9 +1,11 @@
 <div class="toolbar">
-  <mat-form-field subscriptSizing="dynamic" class="filter">
-    <mat-label>Szűrés</mat-label>
-    <input matInput type="text" [value]="filter()" (input)="onFilterInput($event)" />
-    <mat-icon matIconSuffix>search</mat-icon>
-  </mat-form-field>
+  @if (!isEmpty()) {
+    <mat-form-field subscriptSizing="dynamic" class="filter">
+      <mat-label>Szűrés</mat-label>
+      <input matInput type="text" [value]="filter()" (input)="onFilterInput($event)" />
+      <mat-icon matIconSuffix>search</mat-icon>
+    </mat-form-field>
+  }
 
   @if (visibleRows().length) {
     <!-- Amit a tabla eppen mutat, azt torli - szures alatt a szurt sorokat. A felirat is ezt
@@ -13,9 +15,7 @@
       type="button"
       class="clear-all"
       [matTooltip]="
-        isFiltered()
-          ? 'A szűrésnek megfelelő sorok törlése'
-          : 'A nap összes bejegyzésének törlése'
+        isFiltered() ? 'A szűrésnek megfelelő sorok törlése' : 'A nap összes bejegyzésének törlése'
       "
       (click)="confirmDeleteVisible()"
     >
@@ -36,7 +36,7 @@
         class="eaten"
         matTooltip="Csak a kipipált sorok számítanak bele a napba, a többi tervezett"
       >
-        Megettem
+        {{ compact() ? '' : 'Megettem' }}
       </th>
       <td mat-cell *matCellDef="let row" class="eaten">
         <mat-checkbox
@@ -57,8 +57,26 @@
 
     <ng-container matColumnDef="name">
       <th mat-header-cell *matHeaderCellDef mat-sort-header>Étel</th>
-      <td mat-cell *matCellDef="let row">{{ row.name }}</td>
-      <td mat-footer-cell *matFooterCellDef></td>
+      <td mat-cell *matCellDef="let row">
+        {{ row.name }}
+        @if (compact()) {
+          <span class="details">{{ row.meal }} · {{ row.amountLabel }}</span>
+          <span class="details">
+            {{ row.proteinG | number: '1.0-1' }} F · {{ row.carbsG | number: '1.0-1' }} CH ·
+            {{ row.fatG | number: '1.0-1' }} Zs
+          </span>
+        }
+      </td>
+      <td mat-footer-cell *matFooterCellDef>
+        @if (compact()) {
+          {{ totalsLabel() }}
+          <span class="details">
+            {{ consumed().proteinG | number: '1.0-1' }} F ·
+            {{ consumed().carbsG | number: '1.0-1' }} CH ·
+            {{ consumed().fatG | number: '1.0-1' }} Zs
+          </span>
+        }
+      </td>
     </ng-container>
 
     <ng-container matColumnDef="amount">
@@ -115,14 +133,14 @@
       <td mat-footer-cell *matFooterCellDef></td>
     </ng-container>
 
-    <tr mat-header-row *matHeaderRowDef="columns"></tr>
+    <tr mat-header-row *matHeaderRowDef="columns()"></tr>
     <tr
       mat-row
-      *matRowDef="let row; columns: columns"
+      *matRowDef="let row; columns: columns()"
       [ngClass]="row.mealClass"
       [class.planned]="row.planned"
     ></tr>
-    <tr mat-footer-row *matFooterRowDef="columns" class="totals"></tr>
+    <tr mat-footer-row *matFooterRowDef="columns()" class="totals"></tr>
   </table>
 </div>
 

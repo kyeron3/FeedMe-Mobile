@@ -7,6 +7,12 @@
   </div>
 
   <div class="head-actions">
+    <!-- Telefonon ide kerul, ami asztalon a menuben all: ott hatodik ful mar nem ferne el. -->
+    <a matButton class="earlier" routerLink="/korabbi-fozesek">
+      <mat-icon>history</mat-icon>
+      Korábbi főzések
+    </a>
+
     @if (!isEmpty()) {
       <button matButton type="button" (click)="confirmClear()">Eldobás</button>
     }
