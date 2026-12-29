@@ -1,13 +1,13 @@
 # Szinkron a Mac és a készülékek között
 
-Minden készülék a saját naplóját vezeti, és Mac nélkül is teljesen működik. A Mac egy további példányt
-tart, amit a készülékek otthon, ugyanazon a Wi-Fin frissítenek. Internet, felhő és külön fiók nem
-kell hozzá.
+Minden készülék a saját naplóját vezeti, és Mac nélkül is teljesen működik. A Macen a
+[FeedMe](https://github.com/kyeron3/FeedMe) fut a saját adatbázisával, és a kettő otthon, ugyanazon a
+Wi-Fin cserél adatot. Internet és felhő nem kell hozzá.
 
 ## Használat
 
-1. A Macen: `npm run mac`, majd <http://localhost:6500>. Első alkalommal név és jelszó választása.
-2. A Macen: Szinkron ikon → **Új készülék összekapcsolása**. Megjelenik egy QR-kód, 5 percig és egy
+1. A Macen a FeedMe magától fut (`tools/mac-server.sh install` a FeedMe repóban): <http://localhost:4200>.
+2. A Macen: belépés → Szinkron ikon → **Új készülék összekapcsolása**. Megjelenik egy QR-kód, 5 percig és egy
    készülékhez jó.
 3. A telefonon: belépés → Szinkron ikon → **QR-kód beolvasása**. Ezt készülékenként egyszer kell.
 
@@ -34,7 +34,7 @@ Ha ugyanazt a bejegyzést két készüléken is módosították, a korábbi mód
 
 Az app HTTPS címről fut, onnan a böngésző nem engedi a Mac sima `http://` címét hívni. A WebRTC viszont
 közvetlenül is összeköt két gépet. Ehhez általában egy szerveren keresztül cserélnek leírást egymásról.
-Itt nem kell, mert a Mac oldala állandó: rögzített port (UDP 6501) és rögzített tanúsítvány. A
+Itt nem kell, mert a Mac fele állandó: rögzített port (UDP 6501) és rögzített tanúsítvány. A
 telefon a QR-kódból tudja a Mac címét, portját és a tanúsítvány ujjlenyomatát, és abból maga írja meg a Mac
 leírását.
 
@@ -47,17 +47,6 @@ leírását.
 - A böngésző csak akkor kapcsolódik, ha a túloldalon a QR-kódban megadott tanúsítvány van.
 - A telefon összekapcsoláskor véletlen kulcsot készít, és később ezzel igazolja magát. A Mac csak a
   kulcs lenyomatát tárolja. A Macen törölt készülék többet nem jut be.
-- A Mac oldala (TCP 6500) csak magáról a Macről érhető el, és más weboldalról jövő kérést elutasít.
+- A FeedMe felülete csak magáról a Macről érhető el. A hálózatról csak az UDP 6501 látszik, és azon csak
+  összekapcsolt készülékkel áll szóba.
 - A belépés készülékenként külön él. A telefonon a naplót nem titkosítja, arra a készülék zárolása való.
-
-## Hol van az adat a Macen
-
-A `~/Library/Application Support/FeedMe Mobile/` mappában:
-
-- `naplo.json`: a napló
-- `mentesek/`: napi másolat az első módosítás előtti állapotról, az utolsó 14
-- `mac.json`: a belépés, a tanúsítvány és az összekapcsolt készülékek. Ha ez elvész, minden készüléket újra
-  össze kell kapcsolni.
-
-Elfelejtett jelszó a Macen: a program leállítása után a `mac.json` fájlban az `account` értékét `null`-ra kell
-állítani, és a következő megnyitáskor újat lehet választani.

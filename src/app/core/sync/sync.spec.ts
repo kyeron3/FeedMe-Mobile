@@ -2,8 +2,8 @@ import 'fake-indexeddb/auto';
 import { TestBed } from '@angular/core/testing';
 import { LocalStore } from '../store/local-store';
 import { COLLECTION_NAMES, Changes, KEY_PATHS } from '../store/records';
-import { fromText, macDescription, neighbours, toText } from './address';
-import { checked, count, indexOf, newerOf, newsFor, pick, Tables, wantedFrom } from './merge';
+import { fromText, macDescription, neighbours } from './address';
+import { checked, count, indexOf, newerOf, pick, Tables } from './merge';
 import { Refused, Wire } from './wire';
 
 const day = (date: string, modified: number, neatKcal = 0): Changes['days'] =>
@@ -19,14 +19,13 @@ describe('merge', () => {
   const phone = tables({ days: [...day('2027-01-04', 5, 100)!, ...day('2027-01-05', 7)!] });
   const mac = tables({ days: [...day('2027-01-04', 9, 200)!, ...day('2027-01-06', 3)!] });
 
-  it('moves only what is newer, both ways', () => {
-    expect(newsFor(mac, indexOf(phone)).days?.map((d) => d.date)).toEqual([
-      '2027-01-04',
-      '2027-01-06',
+  it('sends what it is asked for, and nothing it has not got', () => {
+    expect(indexOf(phone).days).toEqual([
+      ['2027-01-04', 5],
+      ['2027-01-05', 7],
     ]);
-    const want = wantedFrom(mac, indexOf(phone));
-    expect(want).toEqual({ days: ['2027-01-05'] });
-    expect(pick(phone, want).days?.map((d) => d.modified)).toEqual([7]);
+    const sent = pick(phone, { days: ['2027-01-05', '2027-01-06'] });
+    expect(sent.days?.map((d) => d.modified)).toEqual([7]);
   });
 
   it('does not let an older state replace a newer one', () => {
@@ -100,10 +99,12 @@ describe('address', () => {
     code: '0f'.repeat(16),
   };
 
-  it('goes through the QR code and back', () => {
-    expect(fromText(toText(invitation))).toEqual(invitation);
+  it('reads the QR code', () => {
+    const { fingerprint, code } = invitation;
+    const text = `FEEDME1/${fingerprint}/6501/192.168.1.20+10.0.0.7/${code}`.toUpperCase();
+    expect(fromText(text)).toEqual(invitation);
     expect(fromText('https://example.com')).toBeNull();
-    expect(fromText(toText(invitation).slice(0, -1))).toBeNull();
+    expect(fromText(text.slice(0, -1))).toBeNull();
   });
 
   it('describes the Mac the way a browser expects', () => {

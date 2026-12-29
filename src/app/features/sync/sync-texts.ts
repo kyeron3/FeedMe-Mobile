@@ -1,11 +1,10 @@
 import { formatDate } from '@angular/common';
-import { MacProgramError } from '../../core/mac/mac-program';
 import { Refused } from '../../core/sync/wire';
 
 const REASONS: Record<string, string> = {
   expired: 'Ez a QR-kód már nem érvényes. Kérj újat a Macen.',
   unreachable:
-    'Nem találom a Macet. Ugyanazon a Wi-Fin van a két készülék, és fut a FeedMe Mobile a Macen?',
+    'Nem találom a Macet. Ugyanazon a Wi-Fin van a két készülék, és be van kapcsolva a Mac?',
   unknown: 'Ezt a készüléket eltávolították a Macen. Kapcsold össze újra.',
   timeout: 'A Mac nem válaszolt időben. Próbáld újra.',
   lost: 'Megszakadt a kapcsolat a Mackel. Próbáld újra.',
@@ -14,7 +13,6 @@ const REASONS: Record<string, string> = {
 /** What went wrong, in words that say what to do about it. */
 export function reasonOf(error: unknown): string {
   if (error instanceof Refused) return REASONS[error.reason] ?? 'Nem sikerült. Próbáld újra.';
-  if (error instanceof MacProgramError) return error.message;
   console.error(error);
   return 'Nem sikerült. Próbáld újra.';
 }

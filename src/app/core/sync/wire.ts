@@ -1,6 +1,6 @@
 /**
- * Questions and answers over a data channel. Either side can ask. Runs in the app and in the Mac
- * program (mac/), so it imports nothing.
+ * Questions and answers over a data channel. Either side can ask. FeedMe on the Mac speaks the
+ * same language (Sync/Conversation.cs there), so a change here needs one there.
  */
 
 /** Answers one question. What it throws goes back to the asker as the reason. */

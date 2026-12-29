@@ -1,6 +1,5 @@
 /**
- * Bringing two copies of the diary together. Runs on both sides, in the app and in the Mac program
- * (mac/), so it imports types only: Node loads this file as it is.
+ * Bringing two copies of the diary together. The Mac's half is in FeedMe (Sync/SyncStore.cs there).
  *
  * The later change wins, record by record, and a deletion is a change like any other. Doing it
  * twice changes nothing the second time, which is what makes a sync safe to repeat or to lose half
@@ -35,36 +34,6 @@ export function indexOf(tables: Tables): Index {
   for (const name of names(tables))
     index[name] = [...rows(tables, name)].map(([key, record]) => [key, record.modified]);
   return index;
-}
-
-/** What the other side has not got, or has only in an older state. */
-export function newsFor(tables: Tables, theirs: Index): Changes {
-  const news: Record<string, unknown[]> = {};
-
-  for (const name of names(tables)) {
-    const known = new Map(theirs[name] ?? []);
-    const found = [...rows(tables, name)]
-      .filter(([key, record]) => record.modified > (known.get(key) ?? -1))
-      .map(([, record]) => record);
-    if (found.length) news[name] = found;
-  }
-
-  return news as Changes;
-}
-
-/** The records to ask the other side for: the same question as newsFor, the other way round. */
-export function wantedFrom(tables: Tables, theirs: Index): Keys {
-  const wanted: Keys = {};
-
-  for (const name of names(tables)) {
-    const ours = rows(tables, name);
-    const found = (theirs[name] ?? [])
-      .filter(([key, modified]) => modified > (ours.get(key)?.modified ?? -1))
-      .map(([key]) => key);
-    if (found.length) wanted[name] = found;
-  }
-
-  return wanted;
 }
 
 export function pick(tables: Tables, keys: Keys): Changes {

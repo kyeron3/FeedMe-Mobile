@@ -1,4 +1,4 @@
-/** What the app and the Mac program say to each other over the wire. Types only. */
+/** What the app and FeedMe on the Mac say to each other over the wire. Types only. */
 
 import type { Changes } from '../store/records';
 import type { Index, Keys } from './merge';
@@ -42,23 +42,4 @@ export interface ExchangeRequest {
 export interface ExchangeAnswer {
   records: Changes;
   saved: number;
-}
-
-/** One paired device, as the Mac's page lists it. */
-export interface DeviceView {
-  id: string;
-  name: string;
-  online: boolean;
-  /** Milliseconds since 1970, or null until the first time. */
-  lastSync: number | null;
-}
-
-/** What one press of the Szinkron button did with one device. */
-export interface SyncResult {
-  id: string;
-  name: string;
-  outcome: 'done' | 'missing' | 'failed';
-  /** Records new to the Mac, and new to the device. */
-  toMac: number;
-  toDevice: number;
 }

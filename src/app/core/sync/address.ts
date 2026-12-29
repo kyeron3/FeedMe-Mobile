@@ -1,6 +1,5 @@
 /**
- * How a device reaches the Mac without anything on the internet in between. Runs in the app and in
- * the Mac program (mac/), so it imports nothing.
+ * How a device reaches the Mac without anything on the internet in between.
  *
  * Two browsers normally swap a description of themselves through a server first. Here the Mac's
  * half never changes - a fixed port and a fixed certificate - so the device can write it down
@@ -25,13 +24,7 @@ export const ICE_USER = 'feedme';
 /** Not a secret, only a value both sides can work out. The key exchanged at pairing is the secret. */
 export const icePassword = (fingerprint: string): string => fingerprint.slice(0, 24);
 
-const PREFIX = 'FEEDME1';
-
 /** Capitals, digits and a few signs only: a QR code stores those in half the space. */
-export function toText({ fingerprint, port, hosts, code }: Invitation): string {
-  return [PREFIX, fingerprint, port, hosts.join('+'), code].join('/').toUpperCase();
-}
-
 export function fromText(text: string): Invitation | null {
   const match =
     /^FEEDME1\/([0-9A-F]{64})\/(\d{2,5})\/(\d+(?:\.\d+){3}(?:\+\d+(?:\.\d+){3})*)\/([0-9A-F]{32})$/i.exec(

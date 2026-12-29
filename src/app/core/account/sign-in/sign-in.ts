@@ -4,7 +4,6 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
-import { onMac } from '../../mac/mac-program';
 import { Account } from '../account';
 
 const MIN_PASSWORD = 6;
@@ -30,7 +29,6 @@ export class SignIn {
   private readonly account = inject(Account);
 
   protected readonly isNew = computed(() => this.account.state() === 'none');
-  protected readonly place = onMac() ? 'ezen a Macen' : 'ezen a készüléken';
 
   protected readonly submitting = signal(false);
   protected readonly error = signal<string | null>(null);

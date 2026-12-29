@@ -1,9 +1,10 @@
 # FeedMe Mobile
 
 Étkezési napló, ami magán a telefonon vagy tableten fut. Nincs mögötte szerver: minden adat a
-készüléken marad, és az app net nélkül is elindul. Otthon, ugyanazon a Wi-Fin a Mackel szinkronizálható.
+készüléken marad, és az app net nélkül is elindul. Otthon, ugyanazon a Wi-Fin a Macen futó
+[FeedMe](https://github.com/kyeron3/FeedMe)-vel szinkronizálható.
 
-A felület a [FeedMe](https://github.com/kyeron3/FeedMe) projektből jön. Amit ott a C# szerver és az
+A felület is a FeedMe projektből jön. Amit ott a C# szerver és az
 SQL Server csinál, azt itt az `src/app/core` végzi a készüléken.
 
 ## Futtatás
@@ -13,7 +14,6 @@ npm install
 npm start          # http://localhost:4200
 npm test
 npm run build      # dist/feedme-mobile/browser
-npm run mac        # a Mac oldala a szinkronhoz: http://localhost:6500
 ```
 
 A kész mappa bármilyen sima fájlkiszolgálóról megy, almappából is. A telepítéshez és az offline
@@ -38,8 +38,7 @@ már az ikonról indítva érdemes felvinni. Az ikon törlésével az adat is t�
 | `core/api`     | Amit a lapok hívnak. Ugyanazok a nevek és típusok, mint a FeedMe-ben, így a lapok közösek maradhatnak.                                                                            |
 | `core/update`  | Szól, ha letöltődött az új verzió, és új napon frissen indítja az appot.                                                                                                          |
 | `core/account` | Belépés névvel és jelszóval, készülékenként külön.                                                                                                                                |
-| `core/sync`    | A szinkron közös része: összefésülés, üzenetek, közvetlen kapcsolat a Mackel.                                                                                                     |
-| `mac/`         | A Macen futó program (Node): az ottani napló, a készülékek fogadása, a saját oldala.                                                                                              |
+| `core/sync`    | A szinkron telefonos fele: összefésülés, üzenetek, közvetlen kapcsolat a Mackel.                                                                                                  |
 | `features`     | A lapok.                                                                                                                                                                          |
 
 A `src/testing/server-answers.json` az eredeti C# kód válaszait tartalmazza 300 véletlen profilra és

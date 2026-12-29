@@ -94,17 +94,16 @@ export class LocalStore {
 
   /**
    * Takes in what another device sent, where it is newer than what is here, and returns how many
-   * records that was. `stored`: they are in the database already, only the memory is behind.
+   * records that was.
    */
-  receive(changes: Changes, stored = false): Promise<number> {
+  receive(changes: Changes): Promise<number> {
     return firstValueFrom(
       this.run(async () => {
         const news = newerOf(this.tables, changes, KEY_PATHS);
         const size = count(news);
         if (size === 0) return 0;
 
-        if (stored) this.apply(news);
-        else await this.commit(news);
+        await this.commit(news);
         this.arrived.update((n) => n + 1);
         return size;
       }),
