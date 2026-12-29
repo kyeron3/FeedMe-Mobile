@@ -1,0 +1,21 @@
+<h2 mat-dialog-title>{{ data.title }}</h2>
+
+<mat-dialog-content>
+  <p>{{ data.message }}</p>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <!-- Cancel takes the initial focus: an accidental Enter should not destroy anything. -->
+  <button matButton type="button" cdkFocusInitial [mat-dialog-close]="false">
+    {{ data.cancelLabel ?? 'Mégse' }}
+  </button>
+
+  <button
+    matButton="filled"
+    type="button"
+    [class.destructive]="data.destructive"
+    [mat-dialog-close]="true"
+  >
+    {{ data.confirmLabel ?? 'Rendben' }}
+  </button>
+</mat-dialog-actions>

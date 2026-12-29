@@ -1,0 +1,217 @@
+<section class="month-header card">
+  <div class="month-nav">
+    <button matIconButton type="button" aria-label="Előző hónap" (click)="shiftMonth(-1)">
+      <mat-icon>chevron_left</mat-icon>
+    </button>
+
+    <h1 class="month-label">{{ month() | date: 'y. MMMM' }}</h1>
+
+    <button matIconButton type="button" aria-label="Következő hónap" (click)="shiftMonth(1)">
+      <mat-icon>chevron_right</mat-icon>
+    </button>
+
+    <button matButton type="button" [disabled]="isThisMonth()" (click)="goToThisMonth()">
+      Ez a hónap
+    </button>
+  </div>
+
+  <!-- A honap egyenlege. Csak a naplozott es be nem szamitott napokbol: egy ures nap nem egy nap
+       teljes deficitje, hanem egy nap, amirol nem tudunk semmit. -->
+  @if (monthTotals(); as totals) {
+    <div class="month-totals">
+      <div class="total-box">
+        <span class="total-label">Elégetve</span>
+        <span class="total-value">{{ totals.tdee | number: '1.0-0' }}</span>
+        <span class="total-note">
+          TDEE, {{ totals.days }} beszámított nap
+          @if (totals.excluded) {
+            <span class="excluded-note">({{ totals.excluded }} kihagyva)</span>
+          }
+        </span>
+      </div>
+
+      <span class="op">−</span>
+
+      <div class="total-box">
+        <span class="total-label">Elfogyasztva</span>
+        <span class="total-value">{{ totals.consumed | number: '1.0-0' }}</span>
+        <span class="total-note">rögzített ételekből</span>
+      </div>
+
+      <span class="op">=</span>
+
+      <div class="total-box balance" [class.surplus]="totals.difference > 0">
+        <span class="total-label">Havi egyenleg</span>
+        <span class="total-value">
+          {{ totals.difference > 0 ? '+' : '' }}{{ totals.difference | number: '1.0-0' }}
+        </span>
+        <span class="total-note">{{ totals.label }}</span>
+      </div>
+
+      <div class="total-box balance" [class.surplus]="totals.perDay > 0">
+        <span class="total-label">Napi átlag</span>
+        <span class="total-value">
+          {{ totals.perDay > 0 ? '+' : '' }}{{ totals.perDay | number: '1.0-0' }}
+        </span>
+        <span class="total-note">beszámított naponként</span>
+      </div>
+    </div>
+  }
+</section>
+
+@if (loading()) {
+  <mat-progress-bar mode="indeterminate" />
+}
+
+@if (error(); as message) {
+  <p class="page-error card">{{ message }}</p>
+} @else if (!hasTargets()) {
+  <!-- TDEE nelkul a naptar csak azt tudja megmutatni, mennyit ettel - azt, hogy ez sok vagy
+       keves, mihez kepest sem tudja megmondani. -->
+  <p class="page-notice card">
+    <mat-icon>info_outline</mat-icon>
+    <span>
+      A deficit számításához kell a TDEE.
+      <a routerLink="/beallitasok">Állítsd be a profilod</a>, és a naptár innentől mutatja.
+    </span>
+  </p>
+}
+
+<section class="card calendar-card">
+  <div class="calendar-scroll">
+    <table class="calendar">
+      <caption class="sr-only">
+        {{
+          month() | date: 'y. MMMM'
+        }}
+        napi TDEE-je és tényleges kalóriabevitele, hetekre bontva
+      </caption>
+
+      <thead>
+        <tr>
+          <th scope="col" class="week-number">Hét</th>
+          @for (weekday of weekdays; track weekday.short) {
+            <th scope="col" [title]="weekday.full">{{ weekday.short }}</th>
+          }
+          <th scope="col" class="week-total">A hét egyenlege</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        @for (week of weeks(); track week.key) {
+          <tr>
+            <th scope="row" class="week-number" [matTooltip]="week.number + '. hét'">
+              {{ week.number }}
+            </th>
+
+            @for (day of week.days; track day.date) {
+              <td
+                class="day"
+                [class.out-of-month]="!day.inMonth"
+                [class.today]="day.isToday"
+                [class.unlogged]="!day.logged"
+                [class.excluded]="day.excluded"
+              >
+                <!-- A link es a kihagyo gomb testvérek, nem egymasba agyazva: gomb nem allhat
+                     linken belul. A link tolti ki a cellat, a gomb folotte ul a sarokban. -->
+                <div class="day-cell">
+                  <a
+                    class="day-link"
+                    routerLink="/naplo"
+                    [queryParams]="{ nap: day.date }"
+                    [matTooltip]="day.tooltip"
+                  >
+                    <span class="day-number">{{ day.dayOfMonth }}</span>
+
+                    @if (day.tdee !== null && !day.isFuture) {
+                      <span class="figure">
+                        <span class="figure-label">TDEE</span>
+                        <span class="figure-value">{{ day.tdee | number: '1.0-0' }}</span>
+                      </span>
+                    }
+
+                    @if (day.logged) {
+                      <span class="figure">
+                        <span class="figure-label">bevitt</span>
+                        <span class="figure-value">{{ day.consumed | number: '1.0-0' }}</span>
+                      </span>
+                    }
+
+                    @if (day.difference !== null) {
+                      <span class="day-balance" [class.surplus]="day.difference > 0">
+                        {{ day.difference > 0 ? '+' : '' }}{{ day.difference | number: '1.0-0' }}
+                      </span>
+                    }
+                  </a>
+
+                  <!-- Csak naplozott napon van ertelme: egy ures nap ugyis kimarad az atlagbol.
+                       A mar kihagyott nap viszont mindig visszavehetó, akkor is, ha idokozben
+                       torolve lett rola minden tetel. -->
+                  @if (day.logged || day.excluded) {
+                    <button
+                      matIconButton
+                      type="button"
+                      class="exclude"
+                      [disabled]="day.pending"
+                      [attr.aria-label]="
+                        day.dayOfMonth +
+                        (day.excluded
+                          ? '. visszavétele az összesítésbe'
+                          : '. kihagyása az összesítésből')
+                      "
+                      [attr.aria-pressed]="day.excluded"
+                      [matTooltip]="
+                        day.excluded
+                          ? 'Visszaszámítás a heti és havi összesítésbe'
+                          : 'Ne számítson bele a heti és havi összesítésbe'
+                      "
+                      (click)="toggleExcluded(day)"
+                    >
+                      <mat-icon>{{ day.excluded ? 'undo' : 'close' }}</mat-icon>
+                    </button>
+                  }
+                </div>
+              </td>
+            }
+
+            <td class="week-total">
+              <div class="week-box">
+                @if (week.totals.days > 0) {
+                  <span class="week-balance" [class.surplus]="week.totals.difference > 0">
+                    {{ week.totals.difference > 0 ? '+' : ''
+                    }}{{ week.totals.difference | number: '1.0-0' }} kcal
+                  </span>
+                  <span class="week-note">{{ week.totals.label }}</span>
+                  <span
+                    class="week-note"
+                    matTooltip="Elégetve / elfogyasztva a hét naplózott napjain"
+                  >
+                    {{ week.totals.tdee | number: '1.0-0' }} /
+                    {{ week.totals.consumed | number: '1.0-0' }}
+                  </span>
+                  <span class="week-note">
+                    {{ week.totals.days }} nap
+                    @if (week.totals.excluded) {
+                      <span class="excluded-note">+{{ week.totals.excluded }} kihagyva</span>
+                    }
+                  </span>
+                } @else if (week.totals.excluded) {
+                  <span class="week-note">mind a {{ week.totals.excluded }} nap kihagyva</span>
+                } @else {
+                  <span class="week-note">nincs napló</span>
+                }
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  @if (isEmpty()) {
+    <p class="empty-note">
+      Ebben a hónapban még nincs rögzített étel. A napokra a
+      <a routerLink="/naplo">Naplóban</a> tudsz felvenni.
+    </p>
+  }
+</section>

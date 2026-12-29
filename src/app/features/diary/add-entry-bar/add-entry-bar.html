@@ -1,0 +1,111 @@
+<div class="add-bar">
+  <mat-form-field class="food" subscriptSizing="dynamic">
+    <mat-label>Étel vagy készétel</mat-label>
+    <input
+      #foodInput
+      matInput
+      type="text"
+      placeholder="Kezdd el gépelni…"
+      [formControl]="searchControl"
+      [matAutocomplete]="auto"
+    />
+    <mat-autocomplete #auto [displayWith]="displayPick" (optionSelected)="onPicked($event)">
+      @if (recipeOptions().length) {
+        <mat-optgroup label="Készételek">
+          @for (option of recipeOptions(); track option.recipe.id) {
+            <mat-option [value]="option">
+              {{ option.name }}
+              <span class="option-meta">
+                {{ option.recipe.servings }} adag ·
+                {{ option.recipe.nutrientsPerServing.calories | number: '1.0-0' }} kcal/adag
+              </span>
+            </mat-option>
+          }
+        </mat-optgroup>
+      }
+
+      @if (foodOptions().length) {
+        <mat-optgroup label="Ételek">
+          @for (option of foodOptions(); track option.food.id) {
+            <mat-option [value]="option">
+              {{ option.name }}
+              @if (option.food.category) {
+                <span class="option-meta">{{ option.food.category }}</span>
+              }
+            </mat-option>
+          }
+        </mat-optgroup>
+      }
+
+      @if (!hasOptions()) {
+        <mat-option [disabled]="true">Nincs találat</mat-option>
+      }
+    </mat-autocomplete>
+  </mat-form-field>
+
+  <mat-form-field class="mode" subscriptSizing="dynamic">
+    <mat-label>Mennyiség módja</mat-label>
+    <mat-select [value]="mode()" (valueChange)="mode.set($event)" [disabled]="picked() === null">
+      @for (option of amountOptions(); track option.mode) {
+        <mat-option [value]="option.mode">{{ option.label }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field class="amount" subscriptSizing="dynamic">
+    <mat-label>Mennyiség</mat-label>
+    <input
+      matInput
+      type="number"
+      min="0"
+      step="any"
+      inputmode="decimal"
+      [value]="amount() ?? ''"
+      (input)="onAmountInput($event)"
+      (keyup.enter)="save()"
+      [disabled]="picked() === null"
+    />
+    <span matTextSuffix>{{ amountUnit() }}</span>
+  </mat-form-field>
+
+  <mat-form-field class="meal" subscriptSizing="dynamic">
+    <mat-label>Étkezés</mat-label>
+    <mat-select [value]="mealType()" (valueChange)="mealType.set($event)">
+      @for (meal of mealOrder; track meal) {
+        <mat-option [value]="meal">{{ mealLabels[meal] }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <div class="preview">
+    @if (preview(); as p) {
+      <span class="grams">{{ p.amount }} {{ p.unit }}</span>
+      <span class="kcal">{{ p.calories }} kcal</span>
+      <span class="macros">{{ p.proteinG }} F · {{ p.carbsG }} CH · {{ p.fatG }} Zs</span>
+    }
+  </div>
+
+  <!-- A pipa es a gomb egyutt: a pipa azt mondja meg, hogyan kerul a napra az, amit a gomb ment,
+       ezert keskeny ablakban sem valhatnak szet. -->
+  <div class="actions">
+    <!-- Uresen tervkent kerul a napra: latszik, de nem szamit bele, amig a tablaban ki nem pipalod. -->
+    <mat-checkbox
+      [checked]="eaten()"
+      (change)="eaten.set($event.checked)"
+      [matTooltip]="
+        eaten() ? 'Megevettként kerül a napra' : 'Tervként kerül a napra, még nem számít bele'
+      "
+    >
+      Megettem
+    </mat-checkbox>
+
+    <button matButton="filled" type="button" [disabled]="!canSave()" (click)="save()">
+      <mat-icon>add</mat-icon>
+      Mentés
+    </button>
+  </div>
+</div>
+
+@if (error(); as message) {
+  <p class="error">{{ message }}</p>
+}

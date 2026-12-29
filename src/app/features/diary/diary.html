@@ -1,0 +1,389 @@
+<section class="day-header card">
+  <div class="date-nav">
+    <button matIconButton type="button" aria-label="Előző nap" (click)="shiftDay(-1)">
+      <mat-icon>chevron_left</mat-icon>
+    </button>
+
+    <mat-form-field subscriptSizing="dynamic" class="date-field">
+      <mat-label>Nap</mat-label>
+      <input
+        matInput
+        [matDatepicker]="picker"
+        [value]="dateAsDate()"
+        (dateChange)="onDatePicked($event.value)"
+      />
+      <mat-datepicker-toggle matIconSuffix [for]="picker" />
+      <mat-datepicker #picker />
+    </mat-form-field>
+
+    <button matIconButton type="button" aria-label="Következő nap" (click)="shiftDay(1)">
+      <mat-icon>chevron_right</mat-icon>
+    </button>
+
+    <button matButton type="button" [disabled]="isToday()" (click)="goToToday()">Ma</button>
+
+    @if (isDayEmpty()) {
+      <!-- Csak ures napon. Teli napra a masolas mar nem tudna kulonbseget tenni szandekos
+           ismetles es veletlen duplikatum kozott. A gomb egy naptarat nyit, abbol valaszthato a
+           forras nap; a rejtett mezo csak a naptar horgonya, hogy a gomb mellett nyiljon. -->
+      <span class="copy-day-wrap">
+        <button
+          matButton
+          type="button"
+          class="copy-day"
+          [disabled]="copying()"
+          matTooltip="Válaszd ki, melyik nap ételeit másoljam erre a napra"
+          (click)="copyPicker.open()"
+        >
+          <mat-icon>content_copy</mat-icon>
+          Nap másolása
+        </button>
+        <input
+          #copySource="matDatepickerInput"
+          class="copy-source"
+          tabindex="-1"
+          aria-hidden="true"
+          [matDatepicker]="copyPicker"
+          [matDatepickerFilter]="isOtherDay"
+          (dateChange)="copyFrom($event)"
+        />
+        <mat-datepicker #copyPicker [startAt]="copyStartAt()" (closed)="copySource.value = null" />
+      </span>
+    }
+
+    <span class="day-label">{{ dateAsDate() | date: 'y. MMMM d., EEEE' }}</span>
+  </div>
+
+  @if (summary(); as s) {
+    <!-- Csak olvashato: a cel a makrokbol szamolodik, azokat pedig a makro savban lehet
+         allitani. Ket helyen szerkesztheto szam ugyanarra csak elcsuszni tudna. -->
+    <div class="totals">
+      <span class="value">{{ s.consumed.calories | number: '1.0-0' }}</span>
+
+      @if (s.targets; as t) {
+        <span class="slash">/</span>
+        <span class="target" matTooltip="TDEE — amennyit a mai nap eléget">
+          {{ t.tdee | number: '1.0-0' }}
+        </span>
+        <span class="unit">kcal</span>
+
+        <!-- Amit a nap tenylegesen csinalt. A celhoz kepesti allast a makro sav Ossz kcal
+             doboza mondja meg, azt itt masodszor kiirni ugyanaz lenne ket szammal. -->
+        @if (balance(); as b) {
+          <span class="balance" matTooltip="A mai teljesítményed: elégetve mínusz elfogyasztva">
+            @if (b.amount) {
+              {{ b.amount | number: '1.0-0' }} kcal {{ b.label }}
+            } @else {
+              {{ b.label }}
+            }
+          </span>
+        }
+      } @else {
+        <span class="unit">kcal</span>
+      }
+    </div>
+  }
+
+  @if (summary(); as s) {
+    <!-- A nap sajat szuksegletei. A BMR szintet ir le, ezert kozvetlenul irodik felul; a NEAT
+         es a HIT gyulik a nap folyaman, ezert mellettuk hozzaado mezo all. -->
+    <div class="needs">
+      <div class="need-box">
+        <span class="need-label">BMR</span>
+        <span class="need-value">
+          {{ dayBmr() ?? s.targets?.bmr | number: '1.0-0' }}
+          <span class="need-unit">kcal</span>
+        </span>
+        <mat-form-field subscriptSizing="dynamic" class="need-input">
+          <input
+            matInput
+            type="number"
+            min="0"
+            step="any"
+            [value]="dayBmr() ?? ''"
+            [placeholder]="(s.targets?.bmr | number: '1.0-0') ?? 'profilból'"
+            (input)="onBmrInput($event)"
+            (blur)="saveNeeds()"
+            (keyup.enter)="saveNeeds()"
+          />
+        </mat-form-field>
+        <!-- Harom eset, mert harom helyrol johet: kezzel beirva, a nap sajat merlegerol, vagy a
+             profil allo sulyabol. A kozepso nelkul ket nap kulonbozo BMR-t mutatna ugyanazzal az
+             indoklassal. -->
+        <span class="need-note">
+          @if (s.bmrKcal) {
+            csak erre a napra
+          } @else if (s.weightKg) {
+            a reggeli súlyból
+          } @else {
+            profilból
+          }
+        </span>
+      </div>
+
+      <span class="op">+</span>
+
+      <div class="need-box">
+        <span class="need-label">NEAT</span>
+        <span class="need-value">
+          {{ neat() | number: '1.0-0' }}
+          <span class="need-unit">kcal</span>
+        </span>
+        <div class="need-add">
+          <mat-form-field subscriptSizing="dynamic" class="need-input">
+            <input
+              #neatAdd
+              matInput
+              type="number"
+              step="any"
+              placeholder="+ kcal"
+              (keyup.enter)="addNeat(neatAdd)"
+            />
+          </mat-form-field>
+          <button
+            matIconButton
+            type="button"
+            aria-label="Hozzáadás a NEAT-hez"
+            matTooltip="Hozzáadás"
+            (click)="addNeat(neatAdd)"
+          >
+            <mat-icon>add</mat-icon>
+          </button>
+        </div>
+        <span class="need-note">napközbeni mozgás</span>
+      </div>
+
+      <span class="op">+</span>
+
+      <div class="need-box">
+        <span class="need-label">HIT</span>
+        <span class="need-value">
+          {{ hit() | number: '1.0-0' }}
+          <span class="need-unit">kcal</span>
+        </span>
+        <div class="need-add">
+          <mat-form-field subscriptSizing="dynamic" class="need-input">
+            <input
+              #hitAdd
+              matInput
+              type="number"
+              step="any"
+              placeholder="+ kcal"
+              (keyup.enter)="addHit(hitAdd)"
+            />
+          </mat-form-field>
+          <button
+            matIconButton
+            type="button"
+            aria-label="Hozzáadás a HIT-hez"
+            matTooltip="Hozzáadás"
+            (click)="addHit(hitAdd)"
+          >
+            <mat-icon>add</mat-icon>
+          </button>
+        </div>
+        <span class="need-note">edzés</span>
+      </div>
+
+      <span class="op">=</span>
+
+      <div class="need-box total">
+        <span class="need-label">TDEE</span>
+        @if (s.targets; as t) {
+          <span class="need-value">
+            {{ t.tdee | number: '1.0-0' }}
+            <span class="need-unit">kcal</span>
+          </span>
+          <span class="need-note">a nap szükséglete</span>
+        } @else {
+          <span class="need-note missing">
+            <a routerLink="/beallitasok">Állítsd be a profilod</a>
+          </span>
+        }
+      </div>
+    </div>
+  }
+
+  @if (summary()) {
+    <!-- Ugyanaz a sav-forma, mint fent: celertek, eddig, elteres. A szin a szabalyt mondja meg,
+         ami makronkent mas - lasd a szabalyokat a komponensben. -->
+    <div class="macros">
+      <!-- A merleg elsokent: reggel ez az elso szam, amit megtudsz a naprol, es nem a makrokkal
+           egy szabaly ala esik - nincs celerteke, csak iranya. -->
+      @if (weight(); as w) {
+        <div class="macro-box weight-box">
+          <span class="macro-head">
+            <span
+              class="macro-label"
+              matTooltip="A legutóbbi mérés a profilba is bekerül, a BMR abból számol"
+              >Súly</span
+            >
+
+            <button
+              matIconButton
+              type="button"
+              class="edit-macro"
+              aria-label="Mai súly megadása"
+              matTooltip="A ma reggeli mérés rögzítése"
+              (click)="editMacro('weight')"
+            >
+              <mat-icon>tune</mat-icon>
+            </button>
+          </span>
+
+          <span class="macro-line">
+            {{ w.previousLabel }}:
+            <strong>
+              @if (w.previous !== null) {
+                {{ w.previous | number: '1.1-2' }} kg
+              } @else {
+                —
+              }
+            </strong>
+          </span>
+
+          <span class="macro-line">
+            ma:
+            @if (editingMacro() === 'weight') {
+              <input
+                #macroBox
+                class="macro-target-box"
+                type="number"
+                min="0"
+                step="any"
+                aria-label="Mai súly kg-ban"
+                [value]="macroValue('weight') ?? ''"
+                placeholder="kg"
+                (blur)="commitMacro('weight', macroBox)"
+                (keyup.enter)="commitMacro('weight', macroBox)"
+                (keyup.escape)="cancelMacro()"
+              />
+            } @else {
+              <!-- Kek, ha van ertek: ugyanaz a jeles, mint a csak erre a napra allitott celoknal
+                   - te irtad be, nem szamolt szam. -->
+              <strong [class.for-day]="w.today !== null">
+                @if (w.today !== null) {
+                  {{ w.today | number: '1.1-2' }} kg
+                } @else {
+                  nincs mérve
+                }
+              </strong>
+            }
+          </span>
+
+          <span class="macro-diff">
+            eltérés:
+            <strong>
+              @if (w.difference !== null) {
+                {{ w.difference > 0 ? '+' : '' }}{{ w.difference | number: '1.1-2' }} kg
+              } @else {
+                —
+              }
+            </strong>
+          </span>
+        </div>
+      }
+
+      @for (item of progress() ?? []; track item.key) {
+        <div class="macro-box" [class.on-track]="item.onTrack">
+          <span class="macro-head">
+            <span class="macro-label">{{ item.label }}</span>
+
+            @if (item.editable) {
+              <button
+                matIconButton
+                type="button"
+                class="edit-macro"
+                [attr.aria-label]="item.label + ' célérték módosítása'"
+                matTooltip="Célérték módosítása erre a napra"
+                (click)="editMacro(item.key)"
+              >
+                <mat-icon>tune</mat-icon>
+              </button>
+            }
+          </span>
+
+          <span class="macro-line">
+            célérték:
+            @if (editingMacro() === item.key) {
+              <input
+                #macroBox
+                class="macro-target-box"
+                type="number"
+                min="0"
+                step="any"
+                [attr.aria-label]="item.label + ' célérték'"
+                [value]="macroValue(item.key) ?? ''"
+                [placeholder]="(item.target | number: '1.0-1') ?? ''"
+                (blur)="commitMacro(item.key, macroBox)"
+                (keyup.enter)="commitMacro(item.key, macroBox)"
+                (keyup.escape)="cancelMacro()"
+              />
+            } @else {
+              <strong
+                [class.for-day]="item.forThisDay"
+                [matTooltip]="item.forThisDay ? 'Csak erre a napra' : 'A profilból'"
+                >{{ item.target | number: '1.0-1' }} {{ item.unit }}</strong
+              >
+            }
+          </span>
+
+          <!-- A megevett plusz a meg kipipalatlan terv: ennyi lesz a nap, ha minden betervezett
+               tetel elfogy. A celertek ala kerul, mert a tervezes errol szol - belefer-e. -->
+          <span
+            class="macro-line"
+            matTooltip="Megevett + még tervezett: ennyi lesz a nap, ha minden betervezett tétel elfogy"
+          >
+            tervezett:
+            <strong>
+              @if (item.withPlan !== null) {
+                {{ item.withPlan | number: '1.0-1' }} {{ item.unit }}
+              } @else {
+                —
+              }
+            </strong>
+          </span>
+
+          <span class="macro-line">
+            eddig:
+            <strong>{{ item.consumed | number: '1.0-1' }} {{ item.unit }}</strong>
+          </span>
+
+          <span class="macro-diff">
+            eltérés:
+            <!-- A plusz jel az interpolacioban, nem @if-ben: kulon blokkban a sortores szokozze
+                 valna, es "+ 29,3 g" jonne ki. -->
+            <strong>
+              {{ item.difference > 0 ? '+' : '' }}{{ item.difference | number: '1.0-1' }}
+              {{ item.unit }}
+            </strong>
+          </span>
+        </div>
+      }
+    </div>
+  }
+</section>
+
+@if (loading() || copying()) {
+  <mat-progress-bar mode="indeterminate" />
+}
+
+@if (error(); as message) {
+  <p class="page-error card">{{ message }}</p>
+}
+
+<section class="card add-card">
+  <fm-add-entry-bar [date]="date()" (saved)="reload()" />
+</section>
+
+@if (summary(); as s) {
+  <section class="card table-card">
+    <fm-diary-table
+      [meals]="s.meals"
+      [consumed]="s.consumed"
+      (deleted)="deleteEntry($event)"
+      (deletedMany)="deleteEntries($event)"
+      (eatenChanged)="setEaten($event)"
+    />
+  </section>
+}

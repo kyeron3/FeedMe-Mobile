@@ -1,0 +1,207 @@
+<section class="card head">
+  <div class="intro">
+    <h1 class="page-title">Beállítások</h1>
+    <p class="page-lead">Ami nem változik napról napra. A napi aktivitást a naplóban add meg.</p>
+  </div>
+</section>
+
+@if (loading()) {
+  <mat-progress-bar mode="indeterminate" />
+}
+
+@if (error(); as message) {
+  <p class="page-error card">{{ message }}</p>
+}
+
+<form [formGroup]="form" (ngSubmit)="save()">
+  <section class="card">
+    <h2 class="section-title">Alapadatok</h2>
+
+    <div class="grid">
+      <mat-form-field>
+        <mat-label>Nem</mat-label>
+        <mat-select formControlName="sex">
+          <mat-option value="Male">Férfi</mat-option>
+          <mat-option value="Female">Nő</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Születési dátum</mat-label>
+        <input matInput [matDatepicker]="birthPicker" formControlName="birthDate" />
+        <mat-datepicker-toggle matIconSuffix [for]="birthPicker" />
+        <mat-datepicker #birthPicker startView="multi-year" />
+        @if (shownTargets(); as t) {
+          <mat-hint>{{ t.age }} éves</mat-hint>
+        }
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Magasság</mat-label>
+        <input matInput type="number" min="50" max="260" step="any" formControlName="heightCm" />
+        <span matTextSuffix>cm</span>
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Testsúly</mat-label>
+        <input matInput type="number" min="20" max="400" step="any" formControlName="weightKg" />
+        <span matTextSuffix>kg</span>
+        @if (shownTargets(); as t) {
+          <mat-hint>BMI {{ t.bmi }}</mat-hint>
+        }
+      </mat-form-field>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 class="section-title">
+      Alapanyagcsere
+      <span class="hint">A testzsírból számolt sovány tömeg alapján</span>
+    </h2>
+
+    <div class="grid">
+      <mat-form-field>
+        <mat-label>Testzsír</mat-label>
+        <input
+          matInput
+          type="number"
+          min="1"
+          max="70"
+          step="any"
+          formControlName="bodyFatPercent"
+        />
+        <span matTextSuffix>%</span>
+        @if (shownTargets()?.leanMassKg; as lean) {
+          <mat-hint>{{ lean }} kg sovány tömeg</mat-hint>
+        } @else {
+          <mat-hint>Üresen hagyva testsúlyból becsül</mat-hint>
+        }
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>BMR</mat-label>
+        <input
+          matInput
+          type="number"
+          min="500"
+          max="5000"
+          step="any"
+          formControlName="bmrOverride"
+          [placeholder]="(shownTargets()?.bmr | number: '1.0-0') ?? ''"
+        />
+        <span matTextSuffix>kcal</span>
+        <mat-hint>Üresen hagyva számolt — írd felül, ha mérted.</mat-hint>
+      </mat-form-field>
+    </div>
+
+    @if (shownTargets(); as t) {
+      <p class="bmr-note">
+        <mat-icon>{{ t.bmrIsGiven ? 'edit' : 'functions' }}</mat-icon>
+        <span>
+          <strong>{{ t.bmr | number: '1.0-0' }} kcal</strong>
+          @if (t.bmrIsGiven) {
+            — a megadott érték.
+          } @else if (t.leanMassKg) {
+            — {{ t.leanMassKg }} kg sovány tömegből (Katch-McArdle).
+          } @else {
+            — testsúlyból, magasságból és életkorból becsülve (Mifflin-St Jeor).
+          }
+        </span>
+      </p>
+    }
+  </section>
+
+  <section class="card">
+    <h2 class="section-title">
+      Napi cél
+      <span class="hint">
+        A kalória a makrókból jön: fehérje 4 · szénhidrát 4 · zsír 9 kcal/g. Üresen hagyva az
+        adott nap TDEE-jéből számol.
+      </span>
+    </h2>
+
+    <div class="grid">
+      <mat-form-field>
+        <mat-label>Fehérje</mat-label>
+        <input
+          matInput
+          type="number"
+          min="0"
+          max="1000"
+          step="any"
+          formControlName="targetProteinG"
+        />
+        <span matTextSuffix>g</span>
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Szénhidrát</mat-label>
+        <input
+          matInput
+          type="number"
+          min="0"
+          max="2000"
+          step="any"
+          formControlName="targetCarbsG"
+        />
+        <span matTextSuffix>g</span>
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Zsír</mat-label>
+        <input
+          matInput
+          type="number"
+          min="0"
+          max="1000"
+          step="any"
+          formControlName="targetFatG"
+        />
+        <span matTextSuffix>g</span>
+      </mat-form-field>
+    </div>
+
+    @if (shownTargets(); as t) {
+      <!-- Szamitott, nem beirhato: a makrok adjak ki. Igy nem lehet olyan kaloriacelt
+           beallitani, ami a makrokkal nem jon ki. -->
+      <div class="target-summary">
+        <div class="kcal">
+          <span class="value">{{ t.targetCalories | number: '1.0-0' }}</span>
+          <span class="unit">kcal / nap</span>
+        </div>
+
+        <span class="macros">
+          {{ t.proteinG | number: '1.0-0' }} g F ({{ t.proteinPercent }}%) ·
+          {{ t.carbsG | number: '1.0-0' }} g CH ({{ t.carbsPercent }}%) ·
+          {{ t.fatG | number: '1.0-0' }} g Zs ({{ t.fatPercent }}%)
+        </span>
+      </div>
+
+      <p class="warning">
+        <mat-icon>info_outline</mat-icon>
+        <span>
+          Ez az alapértelmezés. A naplóban naponta felülírható — edzésnapra például több
+          szénhidrát, anélkül hogy ez itt megváltozna.
+        </span>
+      </p>
+
+      @if (t.warning; as warning) {
+        <p class="warning">
+          <mat-icon>info_outline</mat-icon>
+          <span>{{ warning }}</span>
+        </p>
+      }
+    }
+  </section>
+
+  <section class="card actions">
+    @if (savedAt()) {
+      <span class="saved">
+        <mat-icon>check_circle</mat-icon>
+        Elmentve
+      </span>
+    }
+
+    <button matButton="filled" type="submit" [disabled]="saving()">Mentés</button>
+  </section>
+</form>

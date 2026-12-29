@@ -1,0 +1,342 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.day-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 20px;
+}
+
+.date-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.date-field {
+  width: 170px;
+}
+
+/* Szinnel elvalasztva a mellette allo lapozogomboktol: azok csak nezegetnek, ez ir. */
+.copy-day {
+  color: var(--mat-sys-primary);
+}
+
+/* A naptar a rejtett mezohoz igazodik, ezert az a gomb aljan ul, lathatatlanul. */
+.copy-day-wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.copy-source {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 0;
+  height: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.day-label {
+  margin-left: 8px;
+  color: var(--fm-text-muted);
+}
+
+/* Az elfogyasztott es a cel egymas mellett, elottuk a modosito gombbal. Nagyobb szamok, mert
+   ez az elso dolog, amit az ember megnez a napon. */
+.totals {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.edit-target {
+  /* Kicsit huzva, hogy a szamokkal egy vonalban alljon es ne lokje szet a sort. */
+  margin-right: -2px;
+  color: var(--fm-text-muted);
+
+  &:hover {
+    color: var(--mat-sys-primary);
+  }
+}
+
+.totals .value {
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.totals .slash {
+  font-size: 22px;
+  color: var(--fm-text-muted);
+}
+
+.totals .target {
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--fm-text-muted);
+  cursor: default;
+
+  /* Sajat cel erre a napra: a szin mondja meg, hogy nem a profilbol jon. */
+  &.for-day {
+    color: var(--mat-sys-primary);
+  }
+}
+
+/* Nem Material mezo: a fejlecben egy teljes form-field tulsagosan sokat foglalna, es a szam
+   pont ugyanott marad, ahol a szoveg volt. */
+.totals .target-box {
+  width: 96px;
+  padding: 2px 6px;
+  border: none;
+  border-bottom: 2px solid var(--mat-sys-primary);
+  border-radius: 4px 4px 0 0;
+  background: var(--mat-sys-surface-container);
+  color: var(--fm-text);
+  font-size: 24px;
+  font-weight: 500;
+  font-family: inherit;
+  text-align: right;
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.totals .unit {
+  color: var(--fm-text-muted);
+}
+
+/* Szandekosan semleges szinu: hogy egy deficit jo hir-e vagy rossz, az attol fugg, mit akarsz -
+   az app pedig nem tudja, fogyni vagy hizni szeretnel. Tenykozles, nem itelet. */
+.totals .balance {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--mat-sys-secondary-container);
+  color: var(--mat-sys-on-secondary-container);
+  font-size: 14px;
+}
+
+.page-error {
+  margin: 0;
+  color: var(--mat-sys-error);
+}
+
+.add-card {
+  padding: 16px 20px;
+}
+
+/* Nem hiba, csak allapot: a naplo a belepett felhasznalohoz tartozik. */
+.page-notice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 14px 20px;
+  color: var(--fm-text-muted);
+
+  mat-icon {
+    flex: 0 0 auto;
+    color: var(--mat-sys-primary);
+  }
+}
+
+/* A nap szuksegletei dobozokban, koztuk a muveleti jelekkel: az osszeadas maga a magyarazat,
+   hogy honnan jon a TDEE. */
+.needs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 8px;
+  flex-basis: 100%;
+  padding-top: 12px;
+  border-top: 1px solid var(--fm-border);
+}
+
+.need-box {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1 1 150px;
+  min-width: 140px;
+  padding: 10px 12px;
+  /* Kicsit vastagabb a kartya keretenel: a dobozok a kartyan belul is kulon alljanak. */
+  border: 1.5px solid var(--fm-border);
+  border-radius: var(--fm-radius);
+  background: var(--mat-sys-surface-container-low);
+
+  &.total {
+    border-color: var(--mat-sys-primary);
+    background: var(--mat-sys-primary-container);
+
+    .need-value,
+    .need-label {
+      color: var(--mat-sys-on-primary-container);
+    }
+  }
+}
+
+.need-label {
+  color: var(--fm-text-muted);
+  font: var(--mat-sys-body-small);
+  letter-spacing: 0.4px;
+}
+
+.need-value {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.need-unit {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--fm-text-muted);
+}
+
+.need-add {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.need-input {
+  width: 100%;
+  font-size: 13px;
+}
+
+.need-note {
+  color: var(--fm-text-muted);
+  font: var(--mat-sys-body-small);
+
+  &.missing {
+    margin-top: 4px;
+  }
+}
+
+/* Fuggolegesen kozepre, hogy a dobozok kozott alljon es ne a tetejukhoz igazodjon. */
+.op {
+  align-self: center;
+  color: var(--fm-text-muted);
+  font-size: 18px;
+}
+
+/* A makrok ugyanabban a sav-formaban, mint a szukseglet: celertek, eddig, elteres. */
+.macros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  flex-basis: 100%;
+  padding-top: 12px;
+  border-top: 1px solid var(--fm-border);
+}
+
+.macro-box {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1 1 150px;
+  min-width: 140px;
+  padding: 10px 12px;
+  border: 1.5px solid var(--fm-border);
+  border-radius: var(--fm-radius);
+  background: var(--mat-sys-surface-container-low);
+}
+
+.macro-label {
+  margin-bottom: 2px;
+  font-weight: 600;
+}
+
+.macro-line {
+  color: var(--fm-text-muted);
+  font: var(--mat-sys-body-small);
+
+  strong {
+    color: var(--fm-text);
+    font-weight: 600;
+  }
+}
+
+/* A szin csak az elteres sorat festi: a celertek es az eddig teny, nem itelet. */
+.macro-diff {
+  margin-top: 2px;
+  color: var(--fm-text-muted);
+  font: var(--mat-sys-body-small);
+
+  strong {
+    color: var(--fm-off-track);
+    font-size: 14px;
+    font-weight: 600;
+  }
+}
+
+.macro-box.on-track .macro-diff strong {
+  color: var(--fm-on-track);
+}
+
+/* A merleg doboz eltereset nem festjuk: hogy a lefele vagy a felfele a jo hir, az attol fugg,
+   mit akarsz - ugyanaz a dontes, mint a fejlecben az egyenlegnel. Tenykozles, nem itelet. */
+.weight-box .macro-diff strong {
+  color: var(--fm-text);
+}
+
+/* A makro doboz fejlece: cimke, es jobbra a szerkeszto gomb - ugyanaz a gesztus, mint fent. */
+.macro-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  margin-bottom: 2px;
+}
+
+.edit-macro {
+  /* A Material ikongomb sajat magassaga szetfeszitene a dobozt, ezert kisebbre veve. */
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  color: var(--fm-text-muted);
+
+  mat-icon {
+    font-size: 17px;
+    width: 17px;
+    height: 17px;
+  }
+
+  &:hover {
+    color: var(--mat-sys-primary);
+  }
+}
+
+/* Sajat celertek erre a napra: a szin mondja meg, hogy nem a profilbol jon. */
+.macro-line strong.for-day {
+  color: var(--mat-sys-primary);
+}
+
+.macro-target-box {
+  width: 76px;
+  padding: 1px 4px;
+  border: none;
+  border-bottom: 2px solid var(--mat-sys-primary);
+  border-radius: 4px 4px 0 0;
+  background: var(--mat-sys-surface-container);
+  color: var(--fm-text);
+  font: inherit;
+  font-weight: 600;
+  text-align: right;
+
+  &:focus {
+    outline: none;
+  }
+}

@@ -1,0 +1,80 @@
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+/* Piros, mert egy kattintassal viszi az egesz napot - a szuro mellett ez nem lehet semleges. */
+.clear-all {
+  color: var(--mat-sys-error);
+}
+
+.filter {
+  width: 260px;
+  max-width: 100%;
+}
+
+/* The table has to be able to scroll on its own, or a narrow window scrolls the whole page. */
+.table-scroll {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+}
+
+.num {
+  text-align: right;
+}
+
+th.num,
+td.num {
+  padding-right: 16px;
+}
+
+.totals td {
+  font-weight: 600;
+  border-top: 2px solid var(--fm-border);
+}
+
+.empty {
+  margin: 16px 0 0;
+  color: var(--fm-text-muted);
+  text-align: center;
+}
+
+/* Etkezesenkent sajat arnyalat. A cellakra kerul, nem a sorra: a Material tabla a td-ken
+   festi a hattert, es a soron beallitott szin alattuk maradna. */
+.meal-breakfast td {
+  background: var(--fm-meal-breakfast);
+}
+
+.meal-lunch td {
+  background: var(--fm-meal-lunch);
+}
+
+.meal-dinner td {
+  background: var(--fm-meal-dinner);
+}
+
+.meal-snack td {
+  background: var(--fm-meal-snack);
+}
+
+/* A pipa oszlop keskeny marad: egyetlen jelolonegyzet, nem kell neki a cella teljes padding-je. */
+th.eaten,
+td.eaten {
+  width: 1%;
+  padding-right: 4px;
+  white-space: nowrap;
+}
+
+/* Tervezett sor: ott van a napon, de meg nem tortent meg - halvanyabb es dolt, hogy a megevett
+   sorok kozott elsore latszodjon, melyik nem szamit bele az osszesbe. */
+.planned td:not(.eaten) {
+  color: var(--fm-text-muted);
+  font-style: italic;
+}

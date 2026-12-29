@@ -1,0 +1,131 @@
+<div class="toolbar">
+  <mat-form-field subscriptSizing="dynamic" class="filter">
+    <mat-label>Szűrés</mat-label>
+    <input matInput type="text" [value]="filter()" (input)="onFilterInput($event)" />
+    <mat-icon matIconSuffix>search</mat-icon>
+  </mat-form-field>
+
+  @if (visibleRows().length) {
+    <!-- Amit a tabla eppen mutat, azt torli - szures alatt a szurt sorokat. A felirat is ezt
+         mondja, kulonben a szuro melle tett "minden sor" csapda lenne. -->
+    <button
+      matButton
+      type="button"
+      class="clear-all"
+      [matTooltip]="
+        isFiltered()
+          ? 'A szűrésnek megfelelő sorok törlése'
+          : 'A nap összes bejegyzésének törlése'
+      "
+      (click)="confirmDeleteVisible()"
+    >
+      <mat-icon>delete_sweep</mat-icon>
+      {{ clearLabel() }}
+    </button>
+  }
+</div>
+
+<div class="table-scroll">
+  <table mat-table [dataSource]="dataSource" matSort matSortActive="meal" matSortDirection="asc">
+    <!-- Kipipalva megevett, uresen csak tervezett: a sor ott van a napon, de nem szamit bele
+         semmibe, amig ki nem pipalod. -->
+    <ng-container matColumnDef="eaten">
+      <th
+        mat-header-cell
+        *matHeaderCellDef
+        class="eaten"
+        matTooltip="Csak a kipipált sorok számítanak bele a napba, a többi tervezett"
+      >
+        Megettem
+      </th>
+      <td mat-cell *matCellDef="let row" class="eaten">
+        <mat-checkbox
+          [checked]="!row.planned"
+          [aria-label]="row.name + ' megevve'"
+          [matTooltip]="row.planned ? 'Tervezett — pipáld ki, ha megetted' : 'Megevett'"
+          (change)="eatenChanged.emit({ id: row.id, eaten: $event.checked })"
+        />
+      </td>
+      <td mat-footer-cell *matFooterCellDef></td>
+    </ng-container>
+
+    <ng-container matColumnDef="meal">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Étkezés</th>
+      <td mat-cell *matCellDef="let row">{{ row.meal }}</td>
+      <td mat-footer-cell *matFooterCellDef>{{ totalsLabel() }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="name">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Étel</th>
+      <td mat-cell *matCellDef="let row">{{ row.name }}</td>
+      <td mat-footer-cell *matFooterCellDef></td>
+    </ng-container>
+
+    <ng-container matColumnDef="amount">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header="grams">Mennyiség</th>
+      <td mat-cell *matCellDef="let row">{{ row.amountLabel }}</td>
+      <td mat-footer-cell *matFooterCellDef></td>
+    </ng-container>
+
+    <ng-container matColumnDef="calories">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header class="num">kcal</th>
+      <td mat-cell *matCellDef="let row" class="num">{{ row.calories | number: '1.0-0' }}</td>
+      <td mat-footer-cell *matFooterCellDef class="num">
+        {{ consumed().calories | number: '1.0-0' }}
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="protein">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header="proteinG" class="num">Fehérje</th>
+      <td mat-cell *matCellDef="let row" class="num">{{ row.proteinG | number: '1.0-1' }} g</td>
+      <td mat-footer-cell *matFooterCellDef class="num">
+        {{ consumed().proteinG | number: '1.0-1' }} g
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="carbs">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header="carbsG" class="num">Szénhidrát</th>
+      <td mat-cell *matCellDef="let row" class="num">{{ row.carbsG | number: '1.0-1' }} g</td>
+      <td mat-footer-cell *matFooterCellDef class="num">
+        {{ consumed().carbsG | number: '1.0-1' }} g
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="fat">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header="fatG" class="num">Zsír</th>
+      <td mat-cell *matCellDef="let row" class="num">{{ row.fatG | number: '1.0-1' }} g</td>
+      <td mat-footer-cell *matFooterCellDef class="num">
+        {{ consumed().fatG | number: '1.0-1' }} g
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="actions">
+      <th mat-header-cell *matHeaderCellDef aria-label="Műveletek"></th>
+      <td mat-cell *matCellDef="let row">
+        <button
+          matIconButton
+          type="button"
+          aria-label="Sor törlése"
+          matTooltip="Törlés"
+          (click)="confirmDelete(row)"
+        >
+          <mat-icon>delete_outline</mat-icon>
+        </button>
+      </td>
+      <td mat-footer-cell *matFooterCellDef></td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="columns"></tr>
+    <tr
+      mat-row
+      *matRowDef="let row; columns: columns"
+      [ngClass]="row.mealClass"
+      [class.planned]="row.planned"
+    ></tr>
+    <tr mat-footer-row *matFooterRowDef="columns" class="totals"></tr>
+  </table>
+</div>
+
+@if (isEmpty()) {
+  <p class="empty">Erre a napra még nincs bejegyzés. Válassz egy ételt fent, és mentsd el.</p>
+}

@@ -1,0 +1,210 @@
+<section class="card intro">
+  <h1 class="page-title">Bevásárlólista</h1>
+  <p class="page-lead">
+    Jelöld ki a napokat, amelyekre vásárolnál. A listára a naplóban tervezett, még ki nem pipált
+    tételek kerülnek, a készételek az alapanyagaikra bontva.
+  </p>
+</section>
+
+@if (error(); as message) {
+  <p class="page-error card">{{ message }}</p>
+}
+
+<section class="card days-card">
+  <div class="days-toolbar">
+    <span class="range">{{ rangeLabel() }}</span>
+    <button matButton type="button" [disabled]="isAtToday()" (click)="goToToday()">Ma</button>
+
+    <span class="spacer"></span>
+
+    <button
+      matButton
+      type="button"
+      matTooltip="A látható napok közül azok, amelyeken van tervezett tétel"
+      (click)="selectVisible()"
+    >
+      <mat-icon>done_all</mat-icon>
+      Látható napok kijelölése
+    </button>
+
+    @if (selected().size) {
+      <button matButton type="button" (click)="clearSelection()">
+        <mat-icon>clear</mat-icon>
+        Kijelölés törlése
+      </button>
+    }
+  </div>
+
+  <!-- A nyilak egy napot leptetnek, nem egy oldalt: igy a het barmelyik ot napja egyszerre
+       latszhat, es a kijeloles a lapozassal sem veszik el. -->
+  <div class="days-strip">
+    <button
+      matIconButton
+      type="button"
+      class="shift"
+      aria-label="Egy nappal korábbra"
+      (click)="shift(-1)"
+    >
+      <mat-icon>chevron_left</mat-icon>
+    </button>
+
+    <div class="days">
+      @for (card of cards(); track card.date) {
+        <article
+          class="day"
+          [class.selected]="card.selected"
+          [class.today]="card.isToday"
+          (click)="toggleDay(card.date)"
+        >
+          <header class="day-head">
+            <mat-checkbox
+              [checked]="card.selected"
+              [aria-label]="card.weekday + ' kijelölése a bevásárláshoz'"
+              (click)="$event.stopPropagation()"
+              (change)="toggleDay(card.date)"
+            />
+
+            <div class="day-title">
+              <span class="weekday">{{ card.weekday }}</span>
+              <span class="date">
+                {{ card.dateLabel }}
+                @if (card.isToday) {
+                  · ma
+                }
+              </span>
+            </div>
+
+            <a
+              matIconButton
+              class="open-day"
+              routerLink="/naplo"
+              [queryParams]="{ nap: card.date }"
+              aria-label="Megnyitás a naplóban"
+              matTooltip="Tervezés a naplóban"
+              (click)="$event.stopPropagation()"
+            >
+              <mat-icon>edit_calendar</mat-icon>
+            </a>
+          </header>
+
+          @if (card.lines.length) {
+            <ul class="lines">
+              @for (line of card.lines; track $index) {
+                <li
+                  [class]="line.mealClass"
+                  [class.eaten]="!line.planned"
+                  [matTooltip]="line.planned ? line.meal : line.meal + ' · már megevett'"
+                >
+                  <span class="name">{{ line.name }}</span>
+                  <span class="amount">{{ line.amount }}</span>
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="day-empty">Nincs bejegyzés</p>
+          }
+
+          <footer class="day-foot">
+            @if (card.plannedCount) {
+              {{ card.plannedCount }} tervezett · {{ card.plannedCalories | number: '1.0-0' }} kcal
+            } @else {
+              nincs terv
+            }
+          </footer>
+        </article>
+      }
+    </div>
+
+    <button
+      matIconButton
+      type="button"
+      class="shift"
+      aria-label="Egy nappal későbbre"
+      (click)="shift(1)"
+    >
+      <mat-icon>chevron_right</mat-icon>
+    </button>
+  </div>
+
+  @if (loadingDays()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+</section>
+
+<section class="card list-card">
+  @if (selected().size === 0) {
+    <p class="hint">
+      <mat-icon>shopping_cart</mat-icon>
+      <span>Jelölj ki fent egy vagy több napot, és itt összeáll a lista.</span>
+    </p>
+  } @else {
+    <header class="list-head">
+      <div class="list-heading">
+        <h2 class="list-title">Bevásárlólista</h2>
+        <p class="list-days">{{ selected().size }} nap: {{ selectedLabel() }}</p>
+      </div>
+
+      @if (itemCount()) {
+        <span class="basket">{{ tickedCount() }} / {{ itemCount() }} a kosárban</span>
+
+        <button
+          matButton="filled"
+          type="button"
+          matTooltip="Szövegként a vágólapra - a kosárba tett tételek nélkül"
+          (click)="copyList()"
+        >
+          <mat-icon>{{ copied() ? 'check' : 'content_copy' }}</mat-icon>
+          {{ copied() ? 'Kimásolva' : 'Másolás' }}
+        </button>
+      }
+    </header>
+
+    @if (loadingList()) {
+      <mat-progress-bar mode="indeterminate" />
+    }
+
+    @for (group of groups(); track group.category) {
+      <h3 class="group-title">{{ group.category }}</h3>
+
+      <ul class="items">
+        @for (line of group.lines; track line.id) {
+          <li [class.ticked]="line.ticked" (click)="toggleTicked(line.id)">
+            <mat-checkbox
+              [checked]="line.ticked"
+              [aria-label]="line.name + ' a kosárban'"
+              (click)="$event.stopPropagation()"
+              (change)="toggleTicked(line.id)"
+            />
+            <span class="item-name">{{ line.name }}</span>
+            <span class="item-amount">
+              {{ line.amount }}
+              @if (line.count) {
+                <span class="item-count">{{ line.count }}</span>
+              }
+            </span>
+            <span class="item-use">{{ line.usedFor }}</span>
+          </li>
+        }
+      </ul>
+    }
+
+    @if (list(); as l) {
+      @if (l.items.length === 0 && !loadingList()) {
+        <p class="empty">
+          A kijelölt napokon nincs tervezett tétel. A naplóban a „Megettem” pipa nélkül felvett
+          tételek számítanak tervnek.
+        </p>
+      }
+
+      @if (l.unresolved.length) {
+        <p class="unresolved">
+          <mat-icon>warning_amber</mat-icon>
+          <span>
+            Nem bontható alapanyagokra, mert az étel vagy a recept azóta törölve lett:
+            {{ l.unresolved.join(', ') }}
+          </span>
+        </p>
+      }
+    }
+  }
+</section>

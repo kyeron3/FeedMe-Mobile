@@ -1,0 +1,134 @@
+<section class="card head">
+  <div class="intro">
+    <h1 class="page-title">Ételek</h1>
+    <p class="page-lead">
+      Amit gyakran eszel, itt vedd fel egyszer — utána a naplóban már csak kiválasztod. A Főzés
+      lapon elmentett készételek is itt jelennek meg.
+    </p>
+  </div>
+
+  <div class="head-actions">
+    <button matButton="filled" type="button" class="new-food" (click)="openCreate()">
+      <mat-icon>add</mat-icon>
+      Új étel
+    </button>
+
+    <button matButton="filled" type="button" class="new-category" (click)="openCreateCategory()">
+      <mat-icon>add</mat-icon>
+      Új kategória
+    </button>
+  </div>
+</section>
+
+<section class="card toolbar-card">
+  <div class="toolbar">
+    <mat-form-field subscriptSizing="dynamic" class="search">
+      <mat-label>Keresés</mat-label>
+      <input matInput type="text" placeholder="Név vagy márka" (input)="onSearchInput($event)" />
+      <mat-icon matIconSuffix>search</mat-icon>
+    </mat-form-field>
+
+    <mat-form-field subscriptSizing="dynamic" class="category">
+      <mat-label>Kategória</mat-label>
+      <mat-select [value]="category()" (valueChange)="onCategoryChange($event)">
+        <mat-option [value]="''">Mind</mat-option>
+        <!-- Not a stored category: dishes have none, they are their own kind of row. -->
+        <mat-option [value]="preparedFilter">{{ preparedCategory }}</mat-option>
+        @for (option of categoryNames(); track option) {
+          <mat-option [value]="option">{{ option }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <span class="count">
+      @if (onlyPrepared()) {
+        {{ total() }} készétel
+      } @else {
+        {{ total() }} étel
+        @if (recipeCount()) {
+          · {{ recipeCount() }} készétel
+        }
+      }
+    </span>
+  </div>
+
+  <!-- Kulon sav a kereses alatt: fent a listat szurod, itt magukat a kategoriakat kezeled.
+       A ketto szandekosan nem ugyanaz a legordulo - az egyik nezet, ez itt valasztas. -->
+  <div class="toolbar manage">
+    <span class="manage-label">Kategóriák</span>
+
+    <mat-form-field subscriptSizing="dynamic" class="category">
+      <mat-label>Kategória kezelése</mat-label>
+      <mat-select [value]="managed()" (valueChange)="managed.set($event)">
+        @for (option of categories(); track option.name) {
+          <mat-option [value]="option.name">
+            {{ option.name }}
+            <span class="option-count">{{ option.foodCount }} étel</span>
+          </mat-option>
+        } @empty {
+          <mat-option [value]="''" disabled>Még nincs kategória</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <button
+      matButton
+      type="button"
+      class="delete-category"
+      [disabled]="!managedCategory()"
+      (click)="confirmDeleteCategory()"
+    >
+      <mat-icon>delete_outline</mat-icon>
+      Törlés
+    </button>
+
+    @if (managedCategory(); as picked) {
+      <span class="manage-note">
+        @if (picked.foodCount) {
+          Törléskor {{ picked.foodCount }} étel kategória nélkül marad.
+        } @else {
+          Nincs alatta étel.
+        }
+      </span>
+    }
+  </div>
+</section>
+
+@if (loading()) {
+  <mat-progress-bar mode="indeterminate" />
+}
+
+@if (error(); as message) {
+  <p class="page-error card">{{ message }}</p>
+}
+
+<section class="card table-card">
+  <fm-catalogue-table [rows]="rows()" (edit)="openEdit($event)" (remove)="confirmDelete($event)" />
+
+  @if (isEmpty()) {
+    <p class="empty">
+      @if (onlyPrepared()) {
+        Még nincs elmentett készétel. A Főzés lapon tudsz egyet összeállítani.
+      } @else {
+        Nincs találat. Vedd fel új ételként, és megmarad a következő alkalomra is.
+      }
+    </p>
+  } @else {
+    <!-- Said once here rather than in every column header, where it would repeat six times. -->
+    @if (recipeCount()) {
+      <p class="footnote">
+        A tápértékek 100 grammra vonatkoznak — készételnél a nyers hozzávalók összsúlyából számolva.
+      </p>
+    } @else {
+      <p class="footnote">A tápértékek 100 grammra vonatkoznak.</p>
+    }
+  }
+
+  <mat-paginator
+    [length]="total()"
+    [pageSize]="pageSize()"
+    [pageIndex]="page() - 1"
+    [pageSizeOptions]="[10, 25, 50, 100]"
+    (page)="onPage($event)"
+  />
+</section>

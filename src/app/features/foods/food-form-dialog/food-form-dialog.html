@@ -1,0 +1,164 @@
+<h2 mat-dialog-title>{{ isEdit ? 'Étel szerkesztése' : 'Új étel' }}</h2>
+
+<mat-dialog-content>
+  <form [formGroup]="form" (ngSubmit)="save()">
+    <div class="grid identity">
+      <mat-form-field class="span-2">
+        <mat-label>Név</mat-label>
+        <input matInput type="text" formControlName="name" placeholder="Pl. Protein rudi" />
+        @if (form.controls.name.hasError('required')) {
+          <mat-error>A név kötelező.</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Márka</mat-label>
+        <input matInput type="text" formControlName="brand" />
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Kategória</mat-label>
+        <input matInput type="text" formControlName="category" [matAutocomplete]="categoryAuto" />
+        <mat-autocomplete #categoryAuto>
+          @for (category of categoryOptions(); track category) {
+            <mat-option [value]="category">{{ category }}</mat-option>
+          }
+        </mat-autocomplete>
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Vonalkód</mat-label>
+        <input matInput type="text" inputmode="numeric" formControlName="barcode" />
+      </mat-form-field>
+    </div>
+
+    <h3 class="section-title">
+      Tápérték
+      <span class="hint">100 grammra — ez szerepel a csomagoláson is</span>
+    </h3>
+
+    <div class="grid nutrients">
+      <mat-form-field>
+        <mat-label>Energia</mat-label>
+        <input matInput type="number" min="0" step="any" formControlName="calories" />
+        <span matTextSuffix>kcal</span>
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Fehérje</mat-label>
+        <input matInput type="number" min="0" step="any" formControlName="proteinG" />
+        <span matTextSuffix>g</span>
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Szénhidrát</mat-label>
+        <input matInput type="number" min="0" step="any" formControlName="carbsG" />
+        <span matTextSuffix>g</span>
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Ebből cukor</mat-label>
+        <input matInput type="number" min="0" step="any" formControlName="sugarG" />
+        <span matTextSuffix>g</span>
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Zsír</mat-label>
+        <input matInput type="number" min="0" step="any" formControlName="fatG" />
+        <span matTextSuffix>g</span>
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Ebből telített</mat-label>
+        <input matInput type="number" min="0" step="any" formControlName="saturatedFatG" />
+        <span matTextSuffix>g</span>
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Rost</mat-label>
+        <input matInput type="number" min="0" step="any" formControlName="fiberG" />
+        <span matTextSuffix>g</span>
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Nátrium</mat-label>
+        <input matInput type="number" min="0" step="any" formControlName="sodiumMg" />
+        <span matTextSuffix>mg</span>
+      </mat-form-field>
+    </div>
+
+    <h3 class="section-title">
+      Adagok
+      <span class="hint">Ha nem akarsz mérlegelni: mennyi egy darab, egy szelet, egy csomag</span>
+    </h3>
+
+    <div class="servings" formArrayName="servings">
+      @for (serving of servings.controls; track serving; let i = $index) {
+        <div class="serving-row" [formGroupName]="i">
+          <mat-form-field subscriptSizing="dynamic" class="serving-name">
+            <mat-label>Megnevezés</mat-label>
+            <input matInput type="text" formControlName="name" placeholder="Pl. közepes, 1 rudi" />
+          </mat-form-field>
+
+          <mat-form-field subscriptSizing="dynamic" class="serving-unit">
+            <mat-label>Egység</mat-label>
+            <mat-select formControlName="unit">
+              @for (unit of unitOrder; track unit) {
+                <mat-option [value]="unit">{{ unitLabels[unit] }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field subscriptSizing="dynamic" class="serving-grams">
+            <mat-label>Tömege</mat-label>
+            <input matInput type="number" min="0" step="any" formControlName="grams" />
+            <span matTextSuffix>g</span>
+          </mat-form-field>
+
+          <span class="serving-kcal">
+            @if (servingCalories(i); as kcal) {
+              {{ kcal }} kcal
+            }
+          </span>
+
+          <mat-checkbox
+            formControlName="isDefault"
+            (change)="onDefaultChange(i, $event.checked)"
+            matTooltip="Ez legyen előre kiválasztva a naplózásnál"
+          >
+            Alap
+          </mat-checkbox>
+
+          <button
+            matIconButton
+            type="button"
+            aria-label="Adag törlése"
+            matTooltip="Adag törlése"
+            (click)="removeServing(i)"
+          >
+            <mat-icon>close</mat-icon>
+          </button>
+        </div>
+      } @empty {
+        <p class="empty">Nincs adag megadva. Így is naplózható az étel — grammban mindig megy.</p>
+      }
+
+      <button matButton type="button" (click)="addServing()">
+        <mat-icon>add</mat-icon>
+        Adag hozzáadása
+      </button>
+    </div>
+  </form>
+</mat-dialog-content>
+
+@if (error(); as message) {
+  <p class="error">{{ message }}</p>
+}
+
+<mat-dialog-actions align="end">
+  <button matButton type="button" [mat-dialog-close]="false">Mégse</button>
+
+  <button matButton="filled" type="button" [disabled]="saving()" (click)="save()">
+    {{ isEdit ? 'Mentés' : 'Létrehozás' }}
+  </button>
+</mat-dialog-actions>

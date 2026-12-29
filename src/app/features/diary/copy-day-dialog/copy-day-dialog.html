@@ -1,0 +1,59 @@
+<h2 mat-dialog-title>Nap másolása</h2>
+
+<mat-dialog-content>
+  <!-- Honnan hova: a ket datum elol, mert a naptarban konnyu egy napot mellenyulni. -->
+  <p class="route">
+    <span class="day">{{ fromDate | date: 'y. MMMM d., EEEE' }}</span>
+    <mat-icon aria-label="ide">arrow_forward</mat-icon>
+    <span class="day">{{ toDate | date: 'y. MMMM d., EEEE' }}</span>
+  </p>
+
+  @if (count === 0) {
+    <p class="empty">Ezen a napon nincs rögzített étel, nincs mit átmásolni.</p>
+  } @else {
+    @for (group of groups; track group.mealType) {
+      <h3 class="meal">{{ group.label }}</h3>
+
+      <ul class="entries">
+        @for (row of group.rows; track $index) {
+          <li [class.planned]="row.planned">
+            <span class="name">
+              {{ row.name }}
+              @if (row.planned) {
+                <span class="planned-tag">tervezett</span>
+              }
+            </span>
+            <span class="amount">{{ row.amount }}</span>
+            <span class="kcal">{{ row.kcal | number: '1.0-0' }} kcal</span>
+          </li>
+        }
+      </ul>
+    }
+
+    <p class="summary">
+      <strong>{{ count }} tétel</strong> · {{ eatenKcal | number: '1.0-0' }} kcal megevett
+      @if (hasPlanned) {
+        + {{ plannedKcal | number: '1.0-0' }} kcal tervezett
+      }
+    </p>
+
+    @if (hasPlanned) {
+      <p class="note">A tervezett tételek tervezettként, a megevettek megevettként kerülnek át.</p>
+    }
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  @if (count === 0) {
+    <button matButton="filled" type="button" [mat-dialog-close]="false">Bezárás</button>
+  } @else {
+    <button matButton type="button" [mat-dialog-close]="false">Mégse</button>
+
+    <!-- Itt a megerosites kapja a fokuszt: ures napra ir, nem torol semmit, es amit hoz, az a
+         tablazatbol egy mozdulattal eltakarithato. -->
+    <button matButton="filled" type="button" cdkFocusInitial [mat-dialog-close]="true">
+      <mat-icon>content_copy</mat-icon>
+      Másolás ({{ count }} tétel)
+    </button>
+  }
+</mat-dialog-actions>

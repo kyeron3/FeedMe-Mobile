@@ -1,0 +1,13 @@
+:host {
+  /* Takes the leftover height so a short page still pushes the background to the bottom. */
+  flex: 1;
+  display: flex;
+}
+
+.content {
+  flex: 1;
+  width: 100%;
+  max-width: var(--fm-content-max);
+  margin: 0 auto;
+  padding: 24px var(--fm-gap);
+}

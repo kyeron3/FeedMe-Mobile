@@ -1,0 +1,106 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.picker {
+  flex: 0 1 340px;
+  min-width: 240px;
+}
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 32px;
+  padding: 16px 20px;
+}
+
+.title {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  h2 {
+    margin: 0;
+    font: var(--mat-sys-title-medium);
+  }
+
+  .when {
+    color: var(--fm-text-muted);
+    font: var(--mat-sys-body-small);
+  }
+}
+
+.figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 32px;
+  margin: 0;
+
+  dt {
+    color: var(--fm-text-muted);
+    font: var(--mat-sys-body-small);
+  }
+
+  dd {
+    margin: 2px 0 0;
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  .sub {
+    margin-left: 6px;
+    color: var(--fm-text-muted);
+    font-size: 13px;
+    font-weight: 400;
+  }
+}
+
+/* Pushed to the far end: the only things here that change anything. */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+/* Stands in for the edit button, in the same spot, saying why there is none. */
+.locked {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--fm-text-muted);
+  font: var(--mat-sys-body-small);
+
+  mat-icon {
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+  }
+}
+
+.add-card {
+  padding: 16px 20px;
+}
+
+.page-error {
+  margin: 0;
+  color: var(--mat-sys-error);
+}
+
+.empty {
+  margin: 0;
+  color: var(--fm-text-muted);
+  text-align: center;
+}

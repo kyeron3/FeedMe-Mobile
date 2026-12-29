@@ -1,0 +1,384 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.intro {
+  padding: 16px 20px;
+}
+
+.page-error {
+  margin: 0;
+  color: var(--mat-sys-error);
+}
+
+/* Nem hiba, csak allapot: a terv a belepett felhasznalohoz tartozik. */
+.page-notice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 14px 20px;
+  color: var(--fm-text-muted);
+
+  mat-icon {
+    flex: 0 0 auto;
+    color: var(--mat-sys-primary);
+  }
+}
+
+/* --- Napok -------------------------------------------------------------- */
+
+.days-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+}
+
+.days-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.range {
+  padding-left: 8px;
+  font: var(--mat-sys-title-medium);
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+.days-strip {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.shift {
+  flex: 0 0 auto;
+}
+
+/* Ot kartya egymas mellett, ha elfer; keskeny kepernyon tordelodnek, nem zsugorodnak
+   olvashatatlanra. */
+.days {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
+  min-width: 0;
+}
+
+/* Telefonon egymas ala tordelve ot kartya egy hosszu oszlop lenne, a nyilakkal valahol a
+   kozepen. Helyette vizszintesen lapozhato sor, ugyanugy egymas mellett, mint asztalon. */
+@media (max-width: 640px) {
+  .days {
+    grid-template-columns: none;
+    grid-auto-columns: 78%;
+    grid-auto-flow: column;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-bottom: 4px;
+  }
+
+  .day {
+    scroll-snap-align: start;
+  }
+
+  .shift {
+    width: 32px;
+    padding: 4px;
+  }
+}
+
+.day {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 10px;
+  border: 1.5px solid var(--fm-border);
+  border-radius: var(--fm-radius);
+  background: var(--mat-sys-surface-container-low);
+  cursor: pointer;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease;
+
+  &:hover {
+    border-color: color-mix(in srgb, var(--mat-sys-primary) 45%, var(--fm-border));
+  }
+
+  &.today .weekday {
+    color: var(--mat-sys-primary);
+  }
+
+  /* A kijelolt nap a tema szinevel keretezve: a pipa mellett messzirol is latszik, mely napok
+     kerulnek a listara. */
+  &.selected {
+    border-color: var(--mat-sys-primary);
+    background: color-mix(in srgb, var(--mat-sys-primary) 8%, var(--mat-sys-surface-container-low));
+  }
+}
+
+.day-head {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin: -4px -4px 0 -8px;
+}
+
+.day-title {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.2;
+}
+
+.weekday {
+  font-weight: 600;
+  /* Magyarul a napok neve kisbetus; mondat elejen, cimkent viszont nagybetuvel olvashato. */
+  &::first-letter {
+    text-transform: uppercase;
+  }
+}
+
+.date {
+  color: var(--fm-text-muted);
+  font-size: 12px;
+}
+
+.open-day {
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  padding: 4px;
+
+  mat-icon {
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.lines {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    flex-direction: column;
+    padding: 4px 6px;
+    border-radius: 6px;
+    line-height: 1.25;
+  }
+
+  /* Megevett tetel: a nap resze, de mar nem kell megvenni - athuzva, halvanyan. */
+  li.eaten {
+    opacity: 0.55;
+
+    .name {
+      text-decoration: line-through;
+    }
+  }
+}
+
+.name {
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.amount {
+  color: var(--fm-text-muted);
+  font-size: 11px;
+}
+
+/* Ugyanazok az etkezes-arnyalatok, mint a naplo tablazataban, hogy a ket nezet egyben olvasodjon. */
+.meal-breakfast {
+  background: var(--fm-meal-breakfast);
+}
+
+.meal-lunch {
+  background: var(--fm-meal-lunch);
+}
+
+.meal-dinner {
+  background: var(--fm-meal-dinner);
+}
+
+.meal-snack {
+  background: var(--fm-meal-snack);
+}
+
+.day-empty {
+  flex: 1 1 auto;
+  margin: 0;
+  color: var(--fm-text-muted);
+  font-size: 12px;
+  font-style: italic;
+}
+
+.day-foot {
+  padding-top: 6px;
+  border-top: 1px solid var(--fm-border);
+  color: var(--fm-text-muted);
+  font-size: 12px;
+}
+
+/* --- Lista -------------------------------------------------------------- */
+
+.list-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hint {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: var(--fm-text-muted);
+
+  mat-icon {
+    color: var(--mat-sys-primary);
+  }
+}
+
+.list-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.list-heading {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.list-title {
+  margin: 0;
+  font: var(--mat-sys-title-large);
+}
+
+.list-days {
+  margin: 2px 0 0;
+  color: var(--fm-text-muted);
+  font-size: 13px;
+}
+
+.basket {
+  color: var(--fm-text-muted);
+  font-size: 13px;
+}
+
+.group-title {
+  margin: 12px 0 2px;
+  color: var(--mat-sys-primary);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: grid;
+    grid-template-columns: auto minmax(120px, 1.2fr) minmax(110px, 1fr) minmax(0, 1.5fr);
+    align-items: center;
+    gap: 4px 12px;
+    padding: 2px 8px 2px 0;
+    border-bottom: 1px solid var(--fm-border);
+    cursor: pointer;
+
+    &:last-child {
+      border-bottom: none;
+    }
+  }
+
+  /* Kosarban: athuzva es halvanyan, de a helyen marad - a sorrend a polcok sorrendje. */
+  li.ticked {
+    .item-name,
+    .item-amount {
+      color: var(--fm-text-muted);
+      text-decoration: line-through;
+    }
+  }
+}
+
+.item-name {
+  font-weight: 500;
+}
+
+.item-amount {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.item-count {
+  color: var(--fm-text-muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.item-use {
+  overflow: hidden;
+  color: var(--fm-text-muted);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Keskeny kepernyon - a boltban, telefonon - a felhasznalas a nev ala kerul. */
+@media (max-width: 640px) {
+  .items li {
+    grid-template-columns: auto 1fr auto;
+  }
+
+  .item-use {
+    grid-column: 2 / -1;
+    margin-top: -4px;
+    white-space: normal;
+  }
+}
+
+.empty {
+  margin: 8px 0 0;
+  color: var(--fm-text-muted);
+}
+
+.unresolved {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 12px 0 0;
+  color: var(--fm-text-muted);
+  font-size: 13px;
+
+  mat-icon {
+    flex: 0 0 auto;
+    color: var(--fm-surplus);
+  }
+}

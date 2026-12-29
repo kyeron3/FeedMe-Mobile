@@ -1,0 +1,24 @@
+@if (notices().length) {
+  <!-- assertive: a hibauzenet 5 mp mulva elmegy, addigra a kepernyoolvasonak fel kell olvasnia. -->
+  <div class="bars" role="alert" aria-live="assertive">
+    @for (notice of notices(); track notice.id) {
+      <div class="bar" [class.leaving]="notice.leaving" [class.success]="notice.kind === 'success'">
+        <mat-icon class="sign">
+          {{ notice.kind === 'success' ? 'check_circle_outline' : 'error_outline' }}
+        </mat-icon>
+
+        <span class="text">{{ notice.message }}</span>
+
+        <button
+          matIconButton
+          type="button"
+          class="close"
+          aria-label="Bezárás"
+          (click)="dismiss(notice.id)"
+        >
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+    }
+  </div>
+}

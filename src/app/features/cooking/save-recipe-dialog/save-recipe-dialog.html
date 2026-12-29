@@ -1,0 +1,55 @@
+<h2 mat-dialog-title>Recept mentése</h2>
+
+<mat-dialog-content>
+  <form [formGroup]="form" (ngSubmit)="save()">
+    <mat-form-field class="name">
+      <mat-label>Név</mat-label>
+      <input matInput type="text" formControlName="name" placeholder="Pl. Bolognai raguval" />
+      @if (form.controls.name.hasError('required')) {
+        <mat-error>A név kötelező.</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field class="servings">
+      <mat-label>Hány adagra bontod?</mat-label>
+      <input matInput type="number" min="1" max="100" step="1" formControlName="servings" />
+      <span matTextSuffix>adag</span>
+      <mat-hint>Ennyi egyenlő részre osztva kerül majd a naplóba.</mat-hint>
+    </mat-form-field>
+  </form>
+
+  <div class="summary">
+    <p class="whole">
+      Az egész étel: <strong>{{ data.totalGrams | number: '1.0-0' }} g</strong> ·
+      <strong>{{ data.totals.calories | number: '1.0-0' }} kcal</strong> ·
+      {{ data.ingredients.length }} hozzávalóból
+    </p>
+
+    @if (perServing(); as p) {
+      <div class="per-serving">
+        <span class="label">Egy adag</span>
+        <span class="kcal">{{ p.calories }} kcal</span>
+        <span class="macros">
+          {{ p.grams }} g · {{ p.proteinG }} F · {{ p.carbsG }} CH · {{ p.fatG }} Zs
+        </span>
+      </div>
+    }
+  </div>
+
+  <!-- The grams are the raw weight of what went in; a dish that cooks down weighs less. -->
+  <p class="caveat">
+    <mat-icon>info_outline</mat-icon>
+    A grammok a nyers hozzávalók súlyát adják össze — ha az étel elfő, a kész adag ennél könnyebb
+    lesz. A tápérték ettől nem változik.
+  </p>
+</mat-dialog-content>
+
+@if (error(); as message) {
+  <p class="error">{{ message }}</p>
+}
+
+<mat-dialog-actions align="end">
+  <button matButton type="button" [mat-dialog-close]="undefined">Mégse</button>
+
+  <button matButton="filled" type="button" [disabled]="saving()" (click)="save()">Mentés</button>
+</mat-dialog-actions>

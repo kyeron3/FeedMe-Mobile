@@ -1,0 +1,21 @@
+.name {
+  width: 100%;
+}
+
+.hint {
+  margin: 8px 0 0;
+  color: var(--mat-sys-error);
+  font: var(--mat-sys-body-small);
+}
+
+.note {
+  margin: 12px 0 0;
+  color: var(--fm-text-muted);
+  font: var(--mat-sys-body-small);
+}
+
+/* Ugyanaz a kek, mint a lapon levo "Uj kategoria" gombe - ez annak a folytatasa. */
+.create {
+  --mat-button-filled-container-color: #1565c0;
+  --mat-button-filled-label-text-color: #fff;
+}

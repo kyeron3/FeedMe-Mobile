@@ -1,0 +1,67 @@
+/* A lap tetejere ul, mindenre ra: a hiba nem varhat arra, hogy a felhasznalo felgorgessen. */
+.bars {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Kotott piros es feher, nem temabol: ez a sav akkor is hiba marad, ha a paletta valtozik. */
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px var(--fm-gap);
+  background: #c62828;
+  color: #fff;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 25%);
+
+  /* Kiirva, nem beleertve: ez a sav nyugalmi allapota, es semmi mas nem allithatja el.
+     Egy belepo @keyframes animacio ezt atvenne - es ha az barhol megakad, a sav az ot
+     masodpercet vegigallja lathatatlanul. Ami elhalvanyodik, az a kimenet, lentebb. */
+  opacity: 1;
+  transition:
+    opacity 400ms ease,
+    transform 400ms ease;
+}
+
+/* Sikeres muvelet visszaigazolasa: ugyanaz a sav, zold alapon, hogy elsore ne hibanak olvassak. */
+.bar.success {
+  background: #2e7d32;
+}
+
+/* Az 5 mp letelt - innen mar csak elhalvanyodik, majd a szolgaltatas kiveszi a listabol. */
+.bar.leaving {
+  opacity: 0;
+  transform: translateY(-8px);
+}
+
+.text {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 1.35;
+  /* Hosszu uzenet is olvashato maradjon, ne vagodjon el. */
+  overflow-wrap: anywhere;
+}
+
+.sign {
+  flex: 0 0 auto;
+}
+
+.close {
+  flex: 0 0 auto;
+  color: inherit;
+}
+
+/* Aki kikapcsolta az animaciokat, annak ne csusszon - de ugyanugy elhalvanyodjon. */
+@media (prefers-reduced-motion: reduce) {
+  .bar {
+    transition: opacity 400ms ease;
+  }
+
+  .bar.leaving {
+    transform: none;
+  }
+}

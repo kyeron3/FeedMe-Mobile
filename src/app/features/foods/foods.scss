@@ -1,0 +1,102 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Zold: ez a lap fo muvelete, ezert kap sajat szint a temabol vett alapertelmezett helyett. */
+.new-food {
+  --mat-button-filled-container-color: #2e7d32;
+  --mat-button-filled-label-text-color: #fff;
+}
+
+/* Kek: ugyanolyan gomb, mas dolgot csinal - a szin mondja meg, melyiket. */
+.new-category {
+  --mat-button-filled-container-color: #1565c0;
+  --mat-button-filled-label-text-color: #fff;
+}
+
+.toolbar-card {
+  padding: 12px 20px;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Elvalasztva a kereso savtol: ott a listat szurod, itt magukat a kategoriakat valtoztatod. */
+.manage {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--fm-border);
+}
+
+.manage-label {
+  color: var(--fm-text-muted);
+  font: var(--mat-sys-body-small);
+}
+
+.manage-note {
+  color: var(--fm-text-muted);
+  font: var(--mat-sys-body-small);
+}
+
+.delete-category {
+  color: var(--mat-sys-error);
+}
+
+/* A legorduloben a nev utan, halvanyan - a szam tajekoztat, nem o a fo informacio. */
+.option-count {
+  margin-left: 8px;
+  color: var(--fm-text-muted);
+  font-size: 12px;
+}
+
+.search {
+  flex: 1 1 260px;
+  max-width: 360px;
+}
+
+.category {
+  flex: 0 1 200px;
+}
+
+.count {
+  margin-left: auto;
+  color: var(--fm-text-muted);
+}
+
+.page-error {
+  margin: 0;
+  color: var(--mat-sys-error);
+}
+
+.empty {
+  margin: 16px 0 0;
+  color: var(--fm-text-muted);
+  text-align: center;
+}
+
+.footnote {
+  margin: 12px 0 0;
+  color: var(--fm-text-muted);
+  font: var(--mat-sys-body-small);
+}

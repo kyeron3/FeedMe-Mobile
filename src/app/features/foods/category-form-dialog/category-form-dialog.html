@@ -1,0 +1,37 @@
+<h2 mat-dialog-title>Új kategória</h2>
+
+<mat-dialog-content>
+  <mat-form-field subscriptSizing="dynamic" class="name">
+    <mat-label>Név</mat-label>
+    <input
+      matInput
+      type="text"
+      cdkFocusInitial
+      [value]="name()"
+      (input)="onNameInput($event)"
+      (keyup.enter)="save()"
+    />
+  </mat-form-field>
+
+  @if (duplicate()) {
+    <p class="hint">Ilyen nevű kategória már van.</p>
+  }
+
+  @if (error(); as message) {
+    <p class="hint error">{{ message }}</p>
+  }
+
+  <p class="note">
+    A kategória üresen jön létre — az ételeket az étel saját szerkesztőjében sorolod be ide.
+  </p>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button matButton type="button" [disabled]="saving()" [mat-dialog-close]="undefined">
+    Mégse
+  </button>
+
+  <button matButton="filled" type="button" class="create" [disabled]="!canSave()" (click)="save()">
+    Létrehozás
+  </button>
+</mat-dialog-actions>

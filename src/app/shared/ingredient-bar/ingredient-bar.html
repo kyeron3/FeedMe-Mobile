@@ -1,0 +1,69 @@
+<div class="add-bar">
+  <mat-form-field class="food" subscriptSizing="dynamic">
+    <mat-label>Hozzávaló</mat-label>
+    <input
+      #foodInput
+      matInput
+      type="text"
+      placeholder="Kezdd el gépelni…"
+      [formControl]="searchControl"
+      [matAutocomplete]="auto"
+    />
+    <mat-autocomplete #auto [displayWith]="displayFood" (optionSelected)="onFoodSelected($event)">
+      @for (option of options(); track option.id) {
+        <mat-option [value]="option">
+          {{ option.name }}
+          @if (option.category) {
+            <span class="option-meta">{{ option.category }}</span>
+          }
+        </mat-option>
+      } @empty {
+        <mat-option [disabled]="true">Nincs találat</mat-option>
+      }
+    </mat-autocomplete>
+  </mat-form-field>
+
+  <mat-form-field class="mode" subscriptSizing="dynamic">
+    <mat-label>Mennyiség módja</mat-label>
+    <mat-select
+      [value]="servingId()"
+      (valueChange)="servingId.set($event)"
+      [disabled]="food() === null"
+    >
+      <!-- Always offered: grams is the unit everything is derived from, not a serving row. -->
+      <mat-option [value]="0">Gramm</mat-option>
+      @for (serving of servings(); track serving.id) {
+        <mat-option [value]="serving.id">{{ serving.name }} ({{ serving.grams }} g)</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field class="amount" subscriptSizing="dynamic">
+    <mat-label>Mennyiség</mat-label>
+    <input
+      matInput
+      type="number"
+      min="0"
+      step="any"
+      inputmode="decimal"
+      [value]="amount() ?? ''"
+      (input)="onAmountInput($event)"
+      (keyup.enter)="add()"
+      [disabled]="food() === null"
+    />
+    <span matTextSuffix>{{ amountUnit() }}</span>
+  </mat-form-field>
+
+  <div class="preview">
+    @if (preview(); as p) {
+      <span class="grams">{{ p.grams }} g</span>
+      <span class="kcal">{{ p.calories }} kcal</span>
+      <span class="macros">{{ p.proteinG }} F · {{ p.carbsG }} CH · {{ p.fatG }} Zs</span>
+    }
+  </div>
+
+  <button matButton="filled" type="button" [disabled]="!canAdd()" (click)="add()">
+    <mat-icon>add</mat-icon>
+    Hozzáadás
+  </button>
+</div>

@@ -1,0 +1,121 @@
+<section class="card head">
+  <div class="intro">
+    <h1 class="page-title">Korábbi főzések</h1>
+    <p class="page-lead">Válassz egy főzést, és úgy jön vissza, ahogy összeállítottad.</p>
+  </div>
+
+  <mat-form-field subscriptSizing="dynamic" class="picker">
+    <mat-label>Főzés</mat-label>
+    <!-- Locked while correcting: switching away would take the unsaved draft with it. -->
+    <mat-select
+      [value]="selectedId()"
+      (valueChange)="selectedId.set($event)"
+      [disabled]="isEmpty() || editing()"
+    >
+      @for (recipe of recipes(); track recipe.id) {
+        <mat-option [value]="recipe.id">{{ optionLabel(recipe) }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+</section>
+
+@if (loading() || saving()) {
+  <mat-progress-bar mode="indeterminate" />
+}
+
+@if (error(); as message) {
+  <p class="page-error card">{{ message }}</p>
+}
+
+@if (selected(); as recipe) {
+  <section class="card summary">
+    <div class="title">
+      <h2>{{ recipe.name }}</h2>
+      <span class="when">{{ recipe.created.slice(0, 10) }}</span>
+    </div>
+
+    <dl class="figures">
+      <div>
+        <dt>Adagokra bontva</dt>
+        <dd>{{ recipe.servings }}</dd>
+      </div>
+      <div>
+        <dt>Egy adag</dt>
+        <dd>
+          {{ caloriesPerServing() | number: '1.0-0' }} kcal
+          <span class="sub"> {{ gramsPerServing() | number: '1.0-0' }} g</span>
+        </dd>
+      </div>
+      <div>
+        <dt>Az egész étel</dt>
+        <dd>
+          {{ totals().calories | number: '1.0-0' }} kcal
+          <span class="sub">{{ totalGrams() | number: '1.0-0' }} g</span>
+        </dd>
+      </div>
+    </dl>
+
+    <div class="actions">
+      @if (editing()) {
+        <button matButton type="button" [disabled]="saving()" (click)="cancelEdit()">Mégse</button>
+
+        <button
+          matButton="filled"
+          type="button"
+          [disabled]="saving() || draftIsEmpty()"
+          (click)="save()"
+        >
+          <mat-icon>save</mat-icon>
+          Mentés
+        </button>
+      } @else {
+        @if (recipe.loggedInDiary) {
+          <!-- No edit offered: the diary already counted this dish, with its own figures. -->
+          <span class="locked">
+            <mat-icon>lock</mat-icon>
+            Már naplóztad, a hozzávalói ezért rögzültek.
+          </span>
+        } @else {
+          <button matButton type="button" (click)="startEdit()">
+            <mat-icon>edit</mat-icon>
+            Módosítom
+          </button>
+        }
+
+        <button matButton type="button" class="delete" (click)="confirmDelete()">
+          <mat-icon>delete_outline</mat-icon>
+          Törlés
+        </button>
+      }
+    </div>
+  </section>
+
+  @if (editing()) {
+    <section class="card add-card">
+      <fm-ingredient-bar (added)="addLine($event)" />
+    </section>
+  }
+
+  <section class="card table-card">
+    @if (draftIsEmpty()) {
+      <p class="empty">
+        Minden hozzávalót kivettél. Vegyél fel legalább egyet, vagy dobd el a módosítást.
+      </p>
+    } @else {
+      <!-- Read-only until Módosítom: outside a correction the lines are history. -->
+      <fm-ingredient-table
+        [ingredients]="lines()"
+        [totals]="totals()"
+        [totalGrams]="totalGrams()"
+        [removable]="editing()"
+        (removed)="removeLine($event)"
+      />
+    }
+  </section>
+} @else if (isEmpty()) {
+  <section class="card">
+    <p class="empty">
+      Még nincs elmentett főzés. A Főzés lapon állítsd össze az elsőt, és ide fog kerülni.
+    </p>
+  </section>
+}

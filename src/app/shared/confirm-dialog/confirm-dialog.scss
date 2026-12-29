@@ -1,0 +1,9 @@
+mat-dialog-content p {
+  margin: 0;
+}
+
+/* Material has no built-in "danger" button, so the error colours are applied by hand. */
+.destructive {
+  --mat-button-filled-container-color: var(--mat-sys-error);
+  --mat-button-filled-label-text-color: var(--mat-sys-on-error);
+}

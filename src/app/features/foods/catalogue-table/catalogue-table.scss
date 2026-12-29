@@ -1,0 +1,57 @@
+/* The table has to be able to scroll on its own, or a narrow window scrolls the whole page. */
+.table-scroll {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+}
+
+.name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dish {
+  flex: 0 0 auto;
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+  color: var(--mat-sys-primary);
+}
+
+.brand {
+  display: block;
+  color: var(--fm-text-muted);
+  font: var(--mat-sys-body-small);
+}
+
+.num {
+  text-align: right;
+}
+
+th.num,
+td.num {
+  padding-right: 16px;
+}
+
+.servings {
+  color: var(--fm-text);
+  font: var(--mat-sys-body-small);
+}
+
+.muted {
+  color: var(--fm-text-muted);
+}
+
+.actions {
+  white-space: nowrap;
+  text-align: right;
+}
+
+/* Dishes sit above the foods rather than in alphabetical order, so they get a faint ground
+   of their own - otherwise the break in sorting reads as a bug. */
+.dish-row td {
+  background: var(--mat-sys-surface-container-low);
+}

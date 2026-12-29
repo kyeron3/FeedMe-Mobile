@@ -1,0 +1,49 @@
+<section class="card head">
+  <div class="intro">
+    <h1 class="page-title">Főzés</h1>
+    <p class="page-lead">
+      Vedd fel egyesével, ami a fazékba megy, majd mentsd el a kész ételt adagokra bontva.
+    </p>
+  </div>
+
+  <div class="head-actions">
+    @if (!isEmpty()) {
+      <button matButton type="button" (click)="confirmClear()">Eldobás</button>
+    }
+
+    <button matButton="filled" type="button" [disabled]="isEmpty()" (click)="openSave()">
+      <mat-icon>save</mat-icon>
+      Recept mentése
+    </button>
+  </div>
+</section>
+
+@if (saved(); as recipe) {
+  <p class="saved card">
+    <mat-icon>check_circle</mat-icon>
+    <span>
+      <strong>{{ recipe.name }}</strong> elmentve — {{ recipe.servings }} adag, adagonként
+      {{ recipe.nutrientsPerServing.calories | number: '1.0-0' }} kcal. A Naplóban már
+      kiválasztható.
+    </span>
+  </p>
+}
+
+<section class="card add-card">
+  <fm-ingredient-bar (added)="add($event)" />
+</section>
+
+<section class="card table-card">
+  @if (isEmpty()) {
+    <p class="empty">
+      Még üres a fazék. Válassz egy hozzávalót fent, add meg a mennyiséget, és add hozzá.
+    </p>
+  } @else {
+    <fm-ingredient-table
+      [ingredients]="ingredients()"
+      [totals]="totals()"
+      [totalGrams]="totalGrams()"
+      (removed)="remove($event)"
+    />
+  }
+</section>

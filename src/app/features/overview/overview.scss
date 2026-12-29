@@ -1,0 +1,373 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.month-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 20px;
+}
+
+/* Ugyanolyan dobozban, mint mellette az osszegek: a honapvalaszto is egy elem a sorban, nem
+   a kartya csupasz hattere. Nyulik, hogy a dobozokkal egy magasra jojjon. */
+.month-nav {
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  gap: 4px;
+  padding: 4px 8px 4px 4px;
+  border: 1px solid var(--fm-border);
+  border-radius: var(--fm-radius);
+  background: var(--mat-sys-surface-container-low);
+}
+
+.month-label {
+  min-width: 170px;
+  margin: 0;
+  font: var(--mat-sys-title-medium);
+  /* Nagybetuzes nelkul: magyarul a honapok neve kisbetus, es a lap tetejen sem cim, hanem datum. */
+  text-align: center;
+}
+
+/* Ugyanaz a doboz-sor, mint a naploban a napi szukseglet: a muveleti jelek maguk mondjak el,
+   hogy az egyenleg honnan jon. */
+.month-totals {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.op {
+  color: var(--fm-text-muted);
+  font-size: 18px;
+}
+
+.total-box {
+  display: flex;
+  flex-direction: column;
+  min-width: 118px;
+  padding: 6px 12px;
+  border: 1px solid var(--fm-border);
+  border-radius: var(--fm-radius);
+  background: var(--mat-sys-surface-container-low);
+}
+
+.total-label {
+  color: var(--fm-text-muted);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.total-value {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.total-note {
+  color: var(--fm-text-muted);
+  font-size: 11px;
+}
+
+/* Az egyenleg dobozai szinesek, a ket nyers osszeg nem: a szin itt iranyt jelol, nem itelet -
+   hogy a deficit jo hir-e, az attol fugg, mit akarsz. */
+.balance {
+  border-color: color-mix(in srgb, var(--fm-deficit) 40%, var(--fm-border));
+  background: color-mix(in srgb, var(--fm-deficit) 7%, var(--fm-surface));
+
+  .total-value {
+    color: var(--fm-deficit);
+  }
+
+  &.surplus {
+    border-color: color-mix(in srgb, var(--fm-surplus) 40%, var(--fm-border));
+    background: color-mix(in srgb, var(--fm-surplus) 7%, var(--fm-surface));
+
+    .total-value {
+      color: var(--fm-surplus);
+    }
+  }
+}
+
+.page-error {
+  margin: 0;
+  color: var(--mat-sys-error);
+}
+
+/* Nem hiba, csak allapot: ezert nem piros, csak egy megjegyzes a lap tetejen. */
+.page-notice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 14px 20px;
+  color: var(--fm-text-muted);
+
+  mat-icon {
+    flex: 0 0 auto;
+    color: var(--mat-sys-primary);
+  }
+}
+
+.calendar-card {
+  padding: 12px;
+}
+
+/* Keskeny kepernyon a naptar nem tordelheto: het oszlop het nap, ezert inkabb csuszik. */
+.calendar-scroll {
+  overflow-x: auto;
+}
+
+.calendar {
+  width: 100%;
+  min-width: 820px;
+  border-collapse: separate;
+  border-spacing: 4px;
+  table-layout: fixed;
+}
+
+.calendar thead th {
+  padding: 4px 6px;
+  color: var(--fm-text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.calendar .week-number {
+  width: 40px;
+  color: var(--fm-text-muted);
+  font-size: 12px;
+  font-weight: 500;
+  text-align: center;
+}
+
+.calendar .week-total {
+  width: 150px;
+}
+
+.day {
+  height: 96px;
+  padding: 0;
+  vertical-align: top;
+}
+
+.day-cell {
+  position: relative;
+  height: 100%;
+}
+
+/* Az egesz cella link, nem csak a szam benne: egy naptarban a nap maga a kattintasi felulet.
+   A jobb felso sarok a kihagyo gombe, ezert ott nagyobb a belso margo. */
+.day-link {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  height: 100%;
+  padding: 6px 8px;
+  padding-right: 30px;
+  border: 1px solid var(--fm-border);
+  border-radius: var(--fm-radius);
+  background: var(--fm-surface);
+  color: inherit;
+  text-decoration: none;
+
+  &:hover {
+    border-color: var(--mat-sys-primary);
+    background: var(--mat-sys-surface-container-low);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--mat-sys-primary);
+    outline-offset: 1px;
+  }
+}
+
+/* A link folott ul, nem benne: gomb nem lehet link gyermeke. Alapbol halvany, hogy harminc
+   cellaban ne harminc piros x legyen az elso, amit meglatsz. */
+.exclude {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 24px;
+  height: 24px;
+  color: var(--fm-text-muted);
+  opacity: 0.45;
+
+  --mat-icon-button-state-layer-size: 24px;
+
+  mat-icon {
+    width: 16px;
+    height: 16px;
+    font-size: 16px;
+    line-height: 16px;
+  }
+
+  &:hover,
+  &:focus-visible {
+    color: var(--mat-sys-error);
+    opacity: 1;
+  }
+}
+
+.day-number {
+  margin-bottom: 2px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.figure {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.figure-label {
+  color: var(--fm-text-muted);
+  font-size: 11px;
+}
+
+.figure-value {
+  font-variant-numeric: tabular-nums;
+}
+
+/* A nap egyenlege a cella aljan, hogy hetrol hetre egy vonalban alljanak es vegig lehessen
+   futni rajtuk a szemmel. */
+.day-balance {
+  margin-top: auto;
+  align-self: flex-start;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--fm-deficit) 12%, var(--fm-surface));
+  color: var(--fm-deficit);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+
+  &.surplus {
+    background: color-mix(in srgb, var(--fm-surplus) 12%, var(--fm-surface));
+    color: var(--fm-surplus);
+  }
+}
+
+/* A szomszed honap napjai: ott vannak, mert a het teljes, de nem ezt a honapot mondjak el. */
+.day.out-of-month .day-link {
+  background: var(--mat-sys-surface-container);
+  opacity: 0.55;
+}
+
+/* Kihagyott nap: latszik, hogy mi all rajta, de athuzva - a nap megvan, csak nem szamit bele.
+   A gomb ilyenkor vegig lathato, kulonben nem lenne mibe visszakattintani. */
+.day.excluded {
+  .day-link {
+    border-style: dashed;
+    background: var(--mat-sys-surface-container);
+  }
+
+  .figure-value,
+  .day-balance {
+    text-decoration: line-through;
+  }
+
+  .day-number,
+  .figure-value {
+    color: var(--fm-text-muted);
+  }
+
+  .day-balance {
+    background: var(--mat-sys-surface-container-high);
+    color: var(--fm-text-muted);
+  }
+
+  .exclude {
+    opacity: 1;
+    color: var(--mat-sys-primary);
+  }
+}
+
+/* Amire nincs rogzitve etel: a TDEE meg all rajta, csak halvanyan - a nap nem nulla kalorias
+   volt, csak nem tudjuk, mi volt rajta. */
+.day.unlogged .figure-value {
+  color: var(--fm-text-muted);
+}
+
+.day.today .day-link {
+  border-color: var(--mat-sys-primary);
+  box-shadow: inset 0 0 0 1px var(--mat-sys-primary);
+}
+
+.day.today .day-number {
+  color: var(--mat-sys-primary);
+}
+
+td.week-total {
+  height: 96px;
+  padding: 0;
+  vertical-align: top;
+}
+
+/* A doboz a cellan belul, nem maga a cella: egy display:flex td kiesik a tablazat
+   oszlopszamitasabol, es a het nap melle mar nem allna egy vonalba. */
+.week-box {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
+  height: 100%;
+  padding: 6px 10px;
+  border: 1px solid var(--fm-border);
+  border-radius: var(--fm-radius);
+  background: var(--mat-sys-surface-container-low);
+}
+
+.week-balance {
+  color: var(--fm-deficit);
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+
+  &.surplus {
+    color: var(--fm-surplus);
+  }
+}
+
+.week-note {
+  color: var(--fm-text-muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Egy szinnel elorebb a tobbi jegyzetnel: ha egy nap ki van hagyva, annak latszania kell az
+   osszegen is, kulonben az osszeg csendben lesz kisebb a vartnal. */
+.excluded-note {
+  color: var(--mat-sys-error);
+}
+
+.empty-note {
+  margin: 12px 4px 4px;
+  color: var(--fm-text-muted);
+  font-size: 13px;
+}
+
+/* Csak felolvasoknak: a naptar cimet a lap tetejen mar ott all, a tablazatnak megis kell sajat. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

@@ -1,0 +1,24 @@
+<header class="header">
+  <div class="inner">
+    <a class="brand" routerLink="/naplo">
+      <span class="mark">FM</span>
+      <span class="name">Feed<span class="name-accent">Me</span></span>
+    </a>
+
+    <div class="right">
+      <button
+        class="round-button"
+        type="button"
+        [attr.aria-label]="isDark() ? 'Világos téma' : 'Sötét téma'"
+        [attr.title]="isDark() ? 'Világos téma' : 'Sötét téma'"
+        (click)="toggleTheme()"
+      >
+        <mat-icon>{{ isDark() ? 'light_mode' : 'dark_mode' }}</mat-icon>
+      </button>
+
+      <a class="round-button" routerLink="/beallitasok" aria-label="Beállítások" title="Beállítások">
+        <mat-icon>settings</mat-icon>
+      </a>
+    </div>
+  </div>
+</header>

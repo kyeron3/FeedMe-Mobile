@@ -1,0 +1,79 @@
+.route {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  font-weight: 500;
+
+  mat-icon {
+    color: var(--mat-sys-primary);
+  }
+}
+
+.empty {
+  margin: 0;
+  color: var(--fm-text-muted);
+}
+
+.meal {
+  margin: 12px 0 4px;
+  color: var(--fm-text-muted);
+  font: var(--mat-sys-label-large);
+}
+
+.entries {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: grid;
+    grid-template-columns: 1fr auto 80px;
+    align-items: baseline;
+    gap: 12px;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--fm-border);
+  }
+}
+
+.name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--fm-text);
+}
+
+.amount {
+  color: var(--fm-text-muted);
+  font: var(--mat-sys-body-small);
+  white-space: nowrap;
+}
+
+.kcal {
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Ugyanaz a halvanyitas, mint a naplo tablazataban: ott van, de meg nem szamit. */
+li.planned .kcal {
+  color: var(--fm-text-muted);
+}
+
+.planned-tag {
+  margin-left: 6px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--mat-sys-secondary-container);
+  color: var(--mat-sys-on-secondary-container);
+  font: var(--mat-sys-label-small);
+}
+
+.summary {
+  margin: 14px 0 0;
+}
+
+.note {
+  margin: 4px 0 0;
+  color: var(--fm-text-muted);
+  font: var(--mat-sys-body-small);
+}
