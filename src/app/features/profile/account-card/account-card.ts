@@ -3,7 +3,6 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { Account } from '../../../core/account/account';
-import { Notifications } from '../../../core/notifications/notifications';
 import { ConfirmDialog, ConfirmDialogData } from '../../../shared/confirm-dialog/confirm-dialog';
 
 /** Who is signed in here, and the way out. */
@@ -14,14 +13,16 @@ import { ConfirmDialog, ConfirmDialogData } from '../../../shared/confirm-dialog
     <section class="card">
       <mat-icon aria-hidden="true">account_circle</mat-icon>
       <span class="name">{{ account.username() }}</span>
+      <button matButton type="button" (click)="changePassword()">Jelszó módosítása</button>
       <button matButton type="button" (click)="signOut()">Kilépés</button>
     </section>
   `,
   styles: `
     .card {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      gap: 12px;
+      gap: 4px 12px;
     }
 
     .name {
@@ -33,9 +34,14 @@ import { ConfirmDialog, ConfirmDialogData } from '../../../shared/confirm-dialog
 })
 export class AccountCard {
   private readonly dialog = inject(MatDialog);
-  private readonly notifications = inject(Notifications);
 
   protected readonly account = inject(Account);
+
+  protected async changePassword(): Promise<void> {
+    const { PasswordDialog } =
+      await import('../../../core/account/password-dialog/password-dialog');
+    this.dialog.open(PasswordDialog, { width: '380px', maxWidth: '92vw' });
+  }
 
   protected signOut(): void {
     const data: ConfirmDialogData = {
@@ -49,8 +55,7 @@ export class AccountCard {
       .open(ConfirmDialog, { data, width: '420px' })
       .afterClosed()
       .subscribe((confirmed) => {
-        if (confirmed !== true) return;
-        this.account.signOut().catch((error: Error) => this.notifications.error(error.message));
+        if (confirmed === true) this.account.signOut();
       });
   }
 }

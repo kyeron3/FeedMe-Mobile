@@ -30,6 +30,10 @@
         <mat-icon>upload</mat-icon>
         Export a Macre
       </button>
+
+      @if (paired.lastSync === null) {
+        <p class="page-lead">Ha a Macen lévő napló is kell ide, nyomd meg ott a Szinkron gombot.</p>
+      }
     }
   } @else {
     <p class="page-lead">
@@ -37,29 +41,33 @@
     </p>
   }
 
-  @if (!mac() || state() === 'removed') {
-    @if (scanning()) {
-      <fm-qr-scanner (found)="read($event)" (cancelled)="scanning.set(false)" />
-    } @else {
-      <mat-form-field>
-        <mat-label>A készülék neve</mat-label>
-        <input matInput type="text" autocomplete="off" [formControl]="name" />
-      </mat-form-field>
+  @if (scanning()) {
+    <fm-qr-scanner (found)="read($event)" (cancelled)="scanning.set(false)" />
+  } @else if (mac() && state() !== 'removed') {
+    <button matButton type="button" [disabled]="busy()" (click)="scan()">
+      <mat-icon>qr_code_scanner</mat-icon>
+      QR-kód beolvasása
+    </button>
+  } @else {
+    <mat-form-field>
+      <mat-label>A készülék neve</mat-label>
+      <input matInput type="text" autocomplete="off" [formControl]="name" />
+    </mat-form-field>
 
-      <button
-        class="main-button"
-        matButton="filled"
-        type="button"
-        [disabled]="busy()"
-        (click)="scan()"
-      >
-        <mat-icon>qr_code_scanner</mat-icon>
-        QR-kód beolvasása
-      </button>
-      <p class="page-lead">
-        A kódot a Mac mutatja: ott a Szinkron oldalon az „Új készülék összekapcsolása” gomb.
-      </p>
-    }
+    <button
+      class="main-button"
+      matButton="filled"
+      type="button"
+      [disabled]="busy()"
+      (click)="scan()"
+    >
+      <mat-icon>qr_code_scanner</mat-icon>
+      QR-kód beolvasása
+    </button>
+    <p class="page-lead">
+      A kódot a Mac mutatja. Ha ott még nem vagy belépve: Belépés, majd „Belépés telefonnal”. Ha már
+      igen: a Szinkron oldalon az „Új készülék összekapcsolása” gomb.
+    </p>
   }
 
   @if (done(); as message) {

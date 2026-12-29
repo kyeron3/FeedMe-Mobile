@@ -7,9 +7,13 @@ Wi-Fin cserél adatot. Internet és felhő nem kell hozzá.
 ## Használat
 
 1. A Macen a FeedMe magától fut (`tools/mac-server.sh install` a FeedMe repóban): <http://localhost:4200>.
-2. A Macen: belépés → Szinkron ikon → **Új készülék összekapcsolása**. Megjelenik egy QR-kód, 5 percig és egy
-   készülékhez jó.
-3. A telefonon: belépés → Szinkron ikon → **QR-kód beolvasása**. Ezt készülékenként egyszer kell.
+2. A telefon és a Mac összekapcsolása QR-kóddal, készülékenként egyszer. A kód 5 percig és egy készülékhez jó.
+
+| Hol van már fiókod?      | A Macen                                                   | A másik készüléken                    |
+| ------------------------ | --------------------------------------------------------- | ------------------------------------- |
+| Csak a telefonon         | Belépés → **Belépés telefonnal**                          | Szinkron ikon → **QR-kód beolvasása** |
+| A Macen, új a készülék   | belépés → Szinkron ikon → **Új készülék összekapcsolása** | **Van már fiókom**                    |
+| Mindkettőn, azonos néven | belépés → Szinkron ikon → **Új készülék összekapcsolása** | Szinkron ikon → **QR-kód beolvasása** |
 
 Utána két gomb van:
 
@@ -20,6 +24,16 @@ Utána két gomb van:
 
 A Szinkron csak azt a készüléket éri el, amelyiken éppen nyitva van a FeedMe. Az iOS nem engedi, hogy egy
 kezdőképernyős app a háttérben hívható legyen.
+
+## Egy fiók mindenhol
+
+Elég egyszer regisztrálni, bármelyik készüléken: a QR-kód a fiókot is átviszi. A jelszó maga sosem megy át, csak
+az, amihez a beírt jelszót hasonlítani kell (PBKDF2-lenyomat). Mindkét oldalon módosítható, és mindenhol az utoljára
+választott jelszó számít. Ezt a két oldal minden kapcsolódáskor egyezteti. Központi szerver nincs, ezért amelyik készülék még nem
+találkozott a Mackel, azon addig a régi jelszó jó.
+
+Az azonos név nem bizonyít semmit. Meglévő fiókba csak az a készülék jut be, amelyik már össze van vele kapcsolva,
+vagy amelyiknek a Macen belépve mutatják a kódot. Ha a két oldalon más nevű felhasználó van, a készülékek nem kapcsolódnak össze.
 
 ## Hogyan dől el, mi az újabb
 
@@ -49,4 +63,4 @@ leírását.
   kulcs lenyomatát tárolja. A Macen törölt készülék többet nem jut be.
 - A FeedMe felülete csak magáról a Macről érhető el. A hálózatról csak az UDP 6501 látszik, és azon csak
   összekapcsolt készülékkel áll szóba.
-- A belépés készülékenként külön él. A telefonon a naplót nem titkosítja, arra a készülék zárolása való.
+- A telefonon a belépés a naplót nem titkosítja, arra a készülék zárolása való.

@@ -1,11 +1,16 @@
 import { formatDate } from '@angular/common';
-import { Refused } from '../../core/sync/wire';
+import { Refused } from './wire';
 
 const REASONS: Record<string, string> = {
   expired: 'Ez a QR-kód már nem érvényes. Kérj újat a Macen.',
   unreachable:
     'Nem találom a Macet. Ugyanazon a Wi-Fin van a két készülék, és be van kapcsolva a Mac?',
   unknown: 'Ezt a készüléket eltávolították a Macen. Kapcsold össze újra.',
+  taken:
+    'Ilyen nevű felhasználó már van a Macen. Lépj be ott a jelszavaddal, és a Szinkron oldalon kérj QR-kódot.',
+  'other-user':
+    'A Macen más felhasználó van belépve. Lépj ki ott, és a „Belépés telefonnal” QR-kódját olvasd be.',
+  'no-user': 'A Macen még senki nincs belépve. Lépj be ott, és a Szinkron oldalon kérj QR-kódot.',
   timeout: 'A Mac nem válaszolt időben. Próbáld újra.',
   lost: 'Megszakadt a kapcsolat a Mackel. Próbáld újra.',
 };

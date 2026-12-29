@@ -10,8 +10,6 @@ import { MAT_DATE_LOCALE, provideNativeDateAdapter } from '@angular/material/cor
 import { provideRouter, withHashLocation, withInMemoryScrolling } from '@angular/router';
 import { provideServiceWorker } from '@angular/service-worker';
 import { routes } from './app.routes';
-import { Account } from './core/account/account';
-import { DeviceAccount } from './core/account/device-account';
 
 // Drives the number and date pipes: decimal comma, Hungarian month and day names.
 registerLocaleData(localeHu);
@@ -28,7 +26,6 @@ export const appConfig: ApplicationConfig = {
     ),
     // Keeps a copy of the app's own files on the device, which is what lets it start offline.
     provideServiceWorker('ngsw-worker.js', { enabled: !isDevMode() }),
-    { provide: Account, useClass: DeviceAccount },
     provideNativeDateAdapter(),
     { provide: LOCALE_ID, useValue: 'hu' },
     { provide: MAT_DATE_LOCALE, useValue: 'hu-HU' },

@@ -37,7 +37,7 @@ már az ikonról indítva érdemes felvinni. Az ikon törlésével az adat is t�
 | `core/domain`  | A számítások (BMR, TDEE, célok, receptek), ugyanazzal a kerekítéssel, mint a szerveren.                                                                                           |
 | `core/api`     | Amit a lapok hívnak. Ugyanazok a nevek és típusok, mint a FeedMe-ben, így a lapok közösek maradhatnak.                                                                            |
 | `core/update`  | Szól, ha letöltődött az új verzió, és új napon frissen indítja az appot.                                                                                                          |
-| `core/account` | Belépés névvel és jelszóval, készülékenként külön.                                                                                                                                |
+| `core/account` | Belépés névvel és jelszóval, net nélkül is. A fiókot a szinkron teszi azonossá a készülékeken.                                                                                    |
 | `core/sync`    | A szinkron telefonos fele: összefésülés, üzenetek, közvetlen kapcsolat a Mackel.                                                                                                  |
 | `features`     | A lapok.                                                                                                                                                                          |
 

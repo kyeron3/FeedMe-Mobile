@@ -2,75 +2,95 @@
   <section class="card">
     <h1 class="brand">Feed<span>Me</span></h1>
 
-    @if (isNew()) {
-      <p class="lead">Válassz nevet és jelszót a belépéshez ezen a készüléken.</p>
-    }
-
-    <form [formGroup]="form" (ngSubmit)="submit()">
-      <mat-form-field>
-        <mat-label>Felhasználónév</mat-label>
-        <input
-          matInput
-          type="text"
-          formControlName="username"
-          autocomplete="username"
-          autocapitalize="none"
-          autocorrect="off"
-          spellcheck="false"
-        />
-        @if (form.controls.username.hasError('required')) {
-          <mat-error>Add meg a felhasználóneved.</mat-error>
-        }
-      </mat-form-field>
-
-      <mat-form-field>
-        <mat-label>Jelszó</mat-label>
-        <input
-          matInput
-          [type]="hidePassword() ? 'password' : 'text'"
-          formControlName="password"
-          [attr.autocomplete]="isNew() ? 'new-password' : 'current-password'"
-        />
-        <button
-          matIconButton
-          matSuffix
-          type="button"
-          [attr.aria-label]="hidePassword() ? 'Jelszó megjelenítése' : 'Jelszó elrejtése'"
-          (click)="hidePassword.set(!hidePassword())"
-        >
-          <mat-icon>{{ hidePassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
-        </button>
-        @if (form.controls.password.hasError('required')) {
-          <mat-error>Add meg a jelszavad.</mat-error>
-        } @else if (form.controls.password.hasError('short')) {
-          <mat-error>Legalább 6 karakter legyen.</mat-error>
-        }
-      </mat-form-field>
-
+    @if (joining()) {
+      <p class="lead">
+        A Macen lépj be a FeedMe-be, és a Szinkron oldalon nyomd meg az „Új készülék
+        összekapcsolása” gombot. Az ott megjelenő kódot olvasd be.
+      </p>
+      @defer (on immediate) {
+        <fm-qr-scanner (found)="read($event)" (cancelled)="join(false)" />
+      }
+    } @else {
       @if (isNew()) {
+        <p class="lead">Válassz nevet és jelszót a belépéshez.</p>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="submit()">
         <mat-form-field>
-          <mat-label>Jelszó még egyszer</mat-label>
+          <mat-label>Felhasználónév</mat-label>
           <input
             matInput
-            [type]="hidePassword() ? 'password' : 'text'"
-            formControlName="again"
-            autocomplete="new-password"
+            type="text"
+            formControlName="username"
+            autocomplete="username"
+            autocapitalize="none"
+            autocorrect="off"
+            spellcheck="false"
           />
-          @if (form.controls.again.hasError('different')) {
-            <mat-error>Nem egyezik a két jelszó.</mat-error>
+          @if (form.controls.username.hasError('required')) {
+            <mat-error>Add meg a felhasználóneved.</mat-error>
           }
         </mat-form-field>
 
-        <p class="note">Elfelejtett jelszót nem lehet visszaállítani, ezért jegyezd fel.</p>
+        <mat-form-field>
+          <mat-label>Jelszó</mat-label>
+          <input
+            matInput
+            [type]="hidePassword() ? 'password' : 'text'"
+            formControlName="password"
+            [attr.autocomplete]="isNew() ? 'new-password' : 'current-password'"
+          />
+          <button
+            matIconButton
+            matSuffix
+            type="button"
+            [attr.aria-label]="hidePassword() ? 'Jelszó megjelenítése' : 'Jelszó elrejtése'"
+            (click)="hidePassword.set(!hidePassword())"
+          >
+            <mat-icon>{{ hidePassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+          @if (form.controls.password.hasError('required')) {
+            <mat-error>Add meg a jelszavad.</mat-error>
+          } @else if (form.controls.password.hasError('short')) {
+            <mat-error>Legalább 6 karakter legyen.</mat-error>
+          }
+        </mat-form-field>
+
+        @if (isNew()) {
+          <mat-form-field>
+            <mat-label>Jelszó még egyszer</mat-label>
+            <input
+              matInput
+              [type]="hidePassword() ? 'password' : 'text'"
+              formControlName="again"
+              autocomplete="new-password"
+            />
+            @if (form.controls.again.hasError('different')) {
+              <mat-error>Nem egyezik a két jelszó.</mat-error>
+            }
+          </mat-form-field>
+
+          <p class="note">Elfelejtett jelszót nem lehet visszaállítani, ezért jegyezd fel.</p>
+        }
+
+        @if (error(); as message) {
+          <p class="error" role="alert">{{ message }}</p>
+        }
+
+        <button matButton="filled" type="submit" [disabled]="submitting()">
+          {{ isNew() ? 'Létrehozás és belépés' : 'Belépés' }}
+        </button>
+      </form>
+
+      @if (submitting()) {
+        <mat-progress-bar mode="indeterminate" />
       }
 
-      @if (error(); as message) {
-        <p class="error" role="alert">{{ message }}</p>
+      @if (isNew()) {
+        <button class="join" matButton type="button" [disabled]="submitting()" (click)="join(true)">
+          Van már fiókom
+        </button>
       }
-
-      <button matButton="filled" type="submit" [disabled]="submitting()">
-        {{ isNew() ? 'Létrehozás és belépés' : 'Belépés' }}
-      </button>
-    </form>
+    }
   </section>
 </main>

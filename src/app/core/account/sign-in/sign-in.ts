@@ -1,16 +1,23 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, ReactiveFormsModule, ValidatorFn, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { Router } from '@angular/router';
+import { QrScanner } from '../../../features/sync/qr-scanner/qr-scanner';
+import { fromText } from '../../sync/address';
+import { deviceName } from '../../sync/device-name';
+import { MacLink } from '../../sync/mac-link';
+import { reasonOf } from '../../sync/sync-texts';
 import { Account } from '../account';
-
-const MIN_PASSWORD = 6;
+import { longEnough, sameAsPassword } from '../password-rules';
 
 /**
  * What the app shows until somebody has signed in. The first time on a device it is where the
- * name and the password are chosen, after that it asks for them.
+ * name and the password are chosen, or the account is brought over from the Mac; after that it asks
+ * for them.
  */
 @Component({
   imports: [
@@ -19,6 +26,8 @@ const MIN_PASSWORD = 6;
     MatFormFieldModule,
     MatIconModule,
     MatInputModule,
+    MatProgressBarModule,
+    QrScanner,
   ],
   selector: 'fm-sign-in',
   styleUrl: './sign-in.scss',
@@ -27,9 +36,13 @@ const MIN_PASSWORD = 6;
 export class SignIn {
   private readonly fb = inject(FormBuilder);
   private readonly account = inject(Account);
+  private readonly link = inject(MacLink);
+  private readonly router = inject(Router);
 
   protected readonly isNew = computed(() => this.account.state() === 'none');
 
+  /** Bringing the account over from the Mac, instead of choosing one here. */
+  protected readonly joining = signal(false);
   protected readonly submitting = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly hidePassword = signal(true);
@@ -61,16 +74,34 @@ export class SignIn {
     }
   }
 
-  /** A rule for choosing a password only. One that was chosen already is not judged again. */
-  private whenNew(rule: (control: AbstractControl) => Record<string, true> | null) {
-    return (control: AbstractControl) => (this.isNew() ? rule(control) : null);
+  protected join(open: boolean): void {
+    this.joining.set(open);
+    this.error.set(null);
   }
-}
 
-function longEnough({ value }: AbstractControl): Record<string, true> | null {
-  return value && value.length < MIN_PASSWORD ? { short: true } : null;
-}
+  protected async read(text: string): Promise<void> {
+    this.joining.set(false);
+    const invitation = fromText(text);
+    if (!invitation) {
+      this.error.set('Ez nem a FeedMe QR-kódja. Azt olvasd be, amit a Mac mutat.');
+      return;
+    }
 
-function sameAsPassword(control: AbstractControl): Record<string, true> | null {
-  return control.value === control.parent?.get('password')?.value ? null : { different: true };
+    this.submitting.set(true);
+    this.error.set(null);
+    try {
+      await this.link.pair(invitation, deviceName());
+      // The diary itself comes with the first sync, and that page says so.
+      await this.router.navigateByUrl('/szinkron');
+    } catch (error) {
+      this.error.set(reasonOf(error));
+    } finally {
+      this.submitting.set(false);
+    }
+  }
+
+  /** A rule for choosing a password only. One that was chosen already is not judged again. */
+  private whenNew(rule: ValidatorFn): ValidatorFn {
+    return (control) => (this.isNew() ? rule(control) : null);
+  }
 }

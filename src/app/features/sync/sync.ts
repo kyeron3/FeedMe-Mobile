@@ -7,10 +7,11 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { fromText } from '../../core/sync/address';
+import { deviceName } from '../../core/sync/device-name';
 import { MacLink } from '../../core/sync/mac-link';
+import { reasonOf, when } from '../../core/sync/sync-texts';
 import { ConfirmDialog, ConfirmDialogData } from '../../shared/confirm-dialog/confirm-dialog';
 import { QrScanner } from './qr-scanner/qr-scanner';
-import { reasonOf, when } from './sync-texts';
 
 /** Moving the diary to the Mac: pairing with it once, and the Export button from then on. */
 @Component({
@@ -40,7 +41,7 @@ export class Sync {
   protected readonly error = signal<string | null>(null);
   protected readonly done = signal<string | null>(null);
 
-  protected readonly name = new FormControl(deviceName(), {
+  protected readonly name = new FormControl(this.mac()?.listedAs ?? deviceName(), {
     nonNullable: true,
     validators: [Validators.required, Validators.maxLength(40)],
   });
@@ -66,8 +67,12 @@ export class Sync {
     }
 
     void this.work(async () => {
-      await this.link.pair(invitation, this.name.value.trim() || deviceName());
-      return 'Összekapcsolva. Az Export gombbal küldheted át a naplót.';
+      const { signedIn, newPassword } = await this.link.pair(
+        invitation,
+        this.name.value.trim() || deviceName(),
+      );
+      const done = signedIn ? 'Összekapcsolva, és a Macen is beléptél.' : 'Összekapcsolva.';
+      return newPassword ? `${done} A jelszavad mostantól itt is az, ami a Macen.` : done;
     });
   }
 
@@ -110,16 +115,4 @@ export class Sync {
       this.busy.set(false);
     }
   }
-}
-
-/** What the Mac's list will call this device, unless the user types something better. */
-function deviceName(): string {
-  if (/iPhone/.test(navigator.userAgent)) return 'iPhone';
-  // An iPad introduces itself as a Mac, but no Mac has a touch screen.
-  if (
-    /iPad/.test(navigator.userAgent) ||
-    (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)
-  )
-    return 'iPad';
-  return 'Telefon';
 }

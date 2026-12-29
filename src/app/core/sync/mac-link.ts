@@ -1,11 +1,20 @@
 import { DOCUMENT } from '@angular/common';
 import { inject, Service, signal } from '@angular/core';
+import { Account } from '../account/account';
 import { LocalStore } from '../store/local-store';
 import { KEY_PATHS } from '../store/records';
 import { Invitation, MacAddress, neighbours } from './address';
 import { call, Call } from './call';
 import { checked, Index, indexOf, pick } from './merge';
-import { ExchangeAnswer, ExchangeRequest, IndexAnswer, RecordsAnswer, Welcome } from './messages';
+import {
+  ExchangeAnswer,
+  ExchangeRequest,
+  HelloRequest,
+  IndexAnswer,
+  PairRequest,
+  RecordsAnswer,
+  Welcome,
+} from './messages';
 import { Refused } from './wire';
 
 const STORAGE_KEY = 'feedme.mac';
@@ -22,7 +31,17 @@ export interface PairedMac extends MacAddress {
   /** This device's own id and key, made when it was paired. */
   device: string;
   key: string;
+  /** What the Mac lists it as. Not known for one that was paired by the first version. */
+  listedAs?: string;
   lastSync: number | null;
+}
+
+/** What scanning a code came to, besides the two being connected. */
+export interface Paired {
+  /** The Mac has let the user in: the code was its sign-in prompt's. */
+  signedIn: boolean;
+  /** The password here is another one now, the one from the Mac. */
+  newPassword: boolean;
 }
 
 /** `removed`: the Mac does not know this device any more. */
@@ -36,6 +55,7 @@ export type LinkState = 'searching' | 'connected' | 'removed';
 @Service()
 export class MacLink {
   private readonly store = inject(LocalStore);
+  private readonly account = inject(Account);
   private readonly document = inject(DOCUMENT);
 
   private readonly paired = signal<PairedMac | null>(read());
@@ -62,22 +82,46 @@ export class MacLink {
     this.keepTrying(0);
   }
 
-  /** What was read off the QR code, and the name this device should have on the Mac. */
-  async pair(invitation: Invitation, name: string): Promise<void> {
-    const { code, ...address } = invitation;
-    const device = this.paired()?.device ?? randomHex(16);
-    const key = randomHex(32);
+  /**
+   * What was read off the QR code, and the name this device should have on the Mac. Where nobody
+   * uses this device yet, it also gets the account of whoever is signed in on the Mac.
+   */
+  async pair({ code, ...address }: Invitation, name: string): Promise<Paired> {
+    const before = this.paired();
+    const sameMac = before?.fingerprint === address.fingerprint;
+    const device = before?.device ?? randomHex(16);
+    // The same key again shows the Mac that it is this device, and not another of that name.
+    const key = sameMac ? before!.key : randomHex(32);
+    const account = this.account.record;
 
     this.hangUp();
-    const line = await this.dial(address, address.hosts, CALL_MS * 2);
+    let line: Call | null = null;
     try {
-      const welcome = await line.wire.ask<Welcome>('pair', { code, device, key, name });
-      this.save({ ...address, ...welcome, device, key, lastSync: null });
+      line = await this.dial(address, address.hosts, CALL_MS * 2);
+      const request: PairRequest = { code, device, key, name, account, join: !account };
+      const welcome = await line.wire.ask<Welcome>('pair', request);
+
+      this.welcomed(welcome, {
+        ...address,
+        device,
+        key,
+        listedAs: name,
+        lastSync: sameMac ? before!.lastSync : null,
+      });
       this.connected(line);
+      return { signedIn: !!welcome.signedIn, newPassword: !!account && !!welcome.account };
     } catch (error) {
-      line.close();
+      line?.close();
+      // Refused or not found: the one it was paired with before still stands.
+      this.keepTrying(0);
       throw error;
     }
+  }
+
+  /** Says hello again: that is when the two compare their accounts. */
+  reconnect(): void {
+    this.hangUp();
+    this.keepTrying(0);
   }
 
   /** The Export button: everything the Mac has not got yet. Returns how many records that was. */
@@ -143,8 +187,8 @@ export class MacLink {
 
     try {
       const { device, key } = mac;
-      const welcome = await line.wire.ask<Welcome>('hello', { device, key });
-      this.save({ ...mac, ...welcome });
+      const request: HelloRequest = { device, key, account: this.account.record };
+      this.welcomed(await line.wire.ask<Welcome>('hello', request), mac);
       this.connected(line);
       return line;
     } catch (error) {
@@ -165,6 +209,11 @@ export class MacLink {
         if (this.wanted()) this.keepTrying(PAUSE_MS);
       },
     );
+  }
+
+  private welcomed({ name, hosts, account }: Welcome, mac: Omit<PairedMac, 'name'>): void {
+    if (account) this.account.adopt(account);
+    this.save({ ...mac, name, hosts });
   }
 
   private connected(line: Call): void {
