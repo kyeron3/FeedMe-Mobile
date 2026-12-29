@@ -1,0 +1,1 @@
+import{a as $v}from"./chunk-DlaVPsDe.js";function o(r,m){let n=t=>$v(t,m,`1.0-2`);if(r.servings)return`${n(r.servings)} adag`;let i=n(r.quantityGrams??0);return r.servingName&&r.servingCount?`${n(r.servingCount)} \xD7 ${r.servingName} (${i} g)`:`${i} g`}export{o as t};

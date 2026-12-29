@@ -1,1 +1,0 @@
-import{St as Pe,en as Xs}from"./chunk-DOwxK7Tj.js";function s(r,t){let e=`feedme.${r}`,a=Pe(c(e,t));return Xs(()=>{try{localStorage.setItem(e,JSON.stringify(a()))}catch{}}),a}function c(r,t){try{let e=localStorage.getItem(r);return e===null?t:JSON.parse(e)}catch{return t}}export{s as t};

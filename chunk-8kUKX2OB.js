@@ -1,0 +1,1 @@
+import{$ as Lt,dn as Ys}from"./chunk-DlaVPsDe.js";function s(r,t){let e=`feedme.${r}`,a=Lt(c(e,t));return Ys(()=>{try{localStorage.setItem(e,JSON.stringify(a()))}catch{}}),a}function c(r,t){try{let e=localStorage.getItem(r);return e===null?t:JSON.parse(e)}catch{return t}}export{s as t};

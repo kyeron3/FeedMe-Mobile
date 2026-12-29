@@ -1,0 +1,1 @@
+import{dn as Ys,fr as io,rr as h}from"./chunk-DlaVPsDe.js";import{t as M}from"./chunk-DA05kK25.js";function l(c){let r=h(M),o=r.arrivals();Ys(()=>{let t=r.arrivals();t!==o&&(o=t,io(c))})}export{l as t};
