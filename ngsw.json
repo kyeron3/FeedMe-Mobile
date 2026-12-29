@@ -1,0 +1,116 @@
+{
+  "configVersion": 1,
+  "timestamp": 1798544400323,
+  "index": "./index.html",
+  "assetGroups": [
+    {
+      "name": "app",
+      "installMode": "prefetch",
+      "updateMode": "prefetch",
+      "cacheQueryOptions": {
+        "ignoreVary": true
+      },
+      "urls": [
+        "./chunk-4C5P15Yi.js",
+        "./chunk-9Ayj-QVG.js",
+        "./chunk-B2lv0RlT.js",
+        "./chunk-B6CZ-JJS.js",
+        "./chunk-B7CyWB76.js",
+        "./chunk-BE4WzyuE.js",
+        "./chunk-BY7K1fqD.js",
+        "./chunk-BYvBHhCG.js",
+        "./chunk-B_RePPUh.js",
+        "./chunk-Ba-jA-hV.js",
+        "./chunk-Bi_2br7P.js",
+        "./chunk-C-TMFqiu.js",
+        "./chunk-C9sWdmfW.js",
+        "./chunk-CfIjypB7.js",
+        "./chunk-DEbE-SFM.js",
+        "./chunk-DNAsxoar.js",
+        "./chunk-DTdSskiK.js",
+        "./chunk-DaOW8KzB.js",
+        "./chunk-JRUVABH1.js",
+        "./chunk-P5mLdovY.js",
+        "./chunk-csRI12M-.js",
+        "./favicon.ico",
+        "./icons/apple-touch-icon.png",
+        "./icons/icon-192.png",
+        "./icons/icon-512.png",
+        "./index.html",
+        "./main-T6IG6RQU.js",
+        "./manifest.webmanifest",
+        "./media/material-icons-LEZCGFVT.woff2",
+        "./media/roboto-latin-300-normal-PKNOSFEV.woff2",
+        "./media/roboto-latin-400-normal-GHNO76WH.woff2",
+        "./media/roboto-latin-500-normal-LALDRIGS.woff2",
+        "./media/roboto-latin-700-normal-Y33FGRYU.woff2",
+        "./media/roboto-latin-ext-300-normal-2JTTPDTU.woff2",
+        "./media/roboto-latin-ext-400-normal-JUQPHOOM.woff2",
+        "./media/roboto-latin-ext-500-normal-G2CDWXTK.woff2",
+        "./media/roboto-latin-ext-700-normal-3RKUDJO6.woff2",
+        "./styles-XAQHOAOV.css"
+      ],
+      "patterns": []
+    }
+  ],
+  "dataGroups": [],
+  "hashTable": {
+    "./chunk-4C5P15Yi.js": "e4b3cb356c53937baaf602286b126df8fbdc6c6b",
+    "./chunk-9Ayj-QVG.js": "bca7d72be9868fe504869308fa5ec720c21e6358",
+    "./chunk-B2lv0RlT.js": "0f1f5014b679283460ea78fb7dd91423cad85be3",
+    "./chunk-B6CZ-JJS.js": "7fd3fde5672b2d42e61457c5b40af3ec8dd05a86",
+    "./chunk-B7CyWB76.js": "ba1dcfad393337f4fad29edfa0e23c97b633ad54",
+    "./chunk-BE4WzyuE.js": "65ce3ec0123ae8f62f3ed42e0b8f1e4669472f51",
+    "./chunk-BY7K1fqD.js": "06e0c51c67d5f6d1741c515a01f93d6106230692",
+    "./chunk-BYvBHhCG.js": "2f5fd0e703a76c7e7f9483457d26420eb7c15c59",
+    "./chunk-B_RePPUh.js": "a75b695eb61c3b89e28bc9a3b4b83fdf18ab68ff",
+    "./chunk-Ba-jA-hV.js": "8ba76cd8b48cb22f81f6a77d4aa4d72262acb0c9",
+    "./chunk-Bi_2br7P.js": "d6a4c70df3897cafaa326d05aee8ee82fad3ff17",
+    "./chunk-C-TMFqiu.js": "4c0390e03afffc38a33345f412976004397c979e",
+    "./chunk-C9sWdmfW.js": "c1fe90fb803a4c472fbb658a585e14e205c5c6f2",
+    "./chunk-CfIjypB7.js": "6443f4fd172313a269901e52a882457c760f6864",
+    "./chunk-DEbE-SFM.js": "dfbad97b42d9afacccbf598e4a6e8d0440c9e904",
+    "./chunk-DNAsxoar.js": "b89c6e799a5cfe2143d8248fea1121b3352671b1",
+    "./chunk-DTdSskiK.js": "cf804ba192cde54b7750b7504db38fd1084821a5",
+    "./chunk-DaOW8KzB.js": "864f3a0bc4632558d6816ba26d595443d87bc07c",
+    "./chunk-JRUVABH1.js": "50b4cd8621a3cbb47fdcca9025a9573cec8160e8",
+    "./chunk-P5mLdovY.js": "6ae2b2dc067c41c3f57f5e3577bb09eb42a1e05b",
+    "./chunk-csRI12M-.js": "ec932b9c0d0faebc0df569f656ae8e5e1da0f83d",
+    "./favicon.ico": "9c39f434fe1261f68c5e3eefdf734630d99c5670",
+    "./icons/apple-touch-icon.png": "57444d38a9698d3e50b5833b6ec90a21c2f1b680",
+    "./icons/icon-192.png": "1cd57763191e311e4aa5808919f51846f46eda94",
+    "./icons/icon-512.png": "e1b5c6278b6e68df14d5fa512909cfaf458cd81b",
+    "./index.html": "86fe47a0efaf32fca79e20d935f66f9bded06143",
+    "./main-T6IG6RQU.js": "34920180973359a8f4a68e46c40abad407b8556a",
+    "./manifest.webmanifest": "a680bfcefed0eeac6caa33d9e8121f7a8dc7d868",
+    "./media/material-icons-LEZCGFVT.woff2": "0bc0c675480d94ec7e8609dda6227f88c5d08d2c",
+    "./media/roboto-latin-300-normal-PKNOSFEV.woff2": "8dfff29761edcdf963a7f576ee4fea898362803d",
+    "./media/roboto-latin-400-normal-GHNO76WH.woff2": "4a7904663b8ab956d5c2d9cfed9c06b395e31e6c",
+    "./media/roboto-latin-500-normal-LALDRIGS.woff2": "0248995d78bc2a5d735ae39c4a9db0b044ae9719",
+    "./media/roboto-latin-700-normal-Y33FGRYU.woff2": "c2eed72b00c0929c02f92fc9405a54fe004ac7ea",
+    "./media/roboto-latin-ext-300-normal-2JTTPDTU.woff2": "3b776156cda92aecf345ce4eb40e5bfcdfdc16d2",
+    "./media/roboto-latin-ext-400-normal-JUQPHOOM.woff2": "c295a09a5c7927daaaf223190f475c27231d65ca",
+    "./media/roboto-latin-ext-500-normal-G2CDWXTK.woff2": "3758c3895dd7db4fb82ec6472459d50f4cdbe54d",
+    "./media/roboto-latin-ext-700-normal-3RKUDJO6.woff2": "93ed43cb14656476621647c4856395c3a05ff0d2",
+    "./styles-XAQHOAOV.css": "0ce690a2e41d7b24007ca843bd73e2bc2297d304"
+  },
+  "navigationUrls": [
+    {
+      "positive": true,
+      "regex": "^\\/.*$"
+    },
+    {
+      "positive": false,
+      "regex": "^\\/(?:.+\\/)?[^/]*\\.[^/]*$"
+    },
+    {
+      "positive": false,
+      "regex": "^\\/(?:.+\\/)?[^/]*__[^/]*$"
+    },
+    {
+      "positive": false,
+      "regex": "^\\/(?:.+\\/)?[^/]*__[^/]*\\/.*$"
+    }
+  ],
+  "navigationRequestStrategy": "performance"
+}

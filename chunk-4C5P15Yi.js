@@ -1,0 +1,1 @@
+import{vn as by}from"./main-T6IG6RQU.js";function o(r,m){let n=t=>by(t,m,`1.0-2`);if(r.servings)return`${n(r.servings)} adag`;let i=n(r.quantityGrams??0);return r.servingName&&r.servingCount?`${n(r.servingCount)} \xD7 ${r.servingName} (${i} g)`:`${i} g`}export{o as t};

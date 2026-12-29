@@ -1,0 +1,1 @@
+import{Qt as Xe,wr as qs}from"./main-T6IG6RQU.js";function s(r,t){let e=`feedme.${r}`,a=Xe(c(e,t));return qs(()=>{try{localStorage.setItem(e,JSON.stringify(a()))}catch{}}),a}function c(r,t){try{let e=localStorage.getItem(r);return e===null?t:JSON.parse(e)}catch{return t}}export{s as t};
