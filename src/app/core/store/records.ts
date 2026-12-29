@@ -3,7 +3,7 @@
  * record holds only what was entered, and everything derived from it is worked out when it is read.
  */
 
-import { MealType, Nutrients, ServingSize, Sex } from '../api/models';
+import type { MealType, Nutrients, ServingSize, Sex } from '../api/models';
 
 /**
  * Carried by every record, for the day two devices are brought together: the later change wins.

@@ -7,6 +7,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { RouterLink } from '@angular/router';
 import { DailyBalance } from '../../core/api/models';
 import { OverviewApi } from '../../core/api/overview-api';
+import { onArrivals } from '../../core/store/on-arrivals';
 import {
   addDays,
   addMonths,
@@ -140,10 +141,13 @@ export class Overview {
   );
 
   constructor() {
-    effect(() => {
+    const load = () => {
       const { start, weeks } = this.grid();
       untracked(() => this.load(start, addDays(start, weeks * 7 - 1)));
-    });
+    };
+
+    effect(load);
+    onArrivals(load);
   }
 
   protected shiftMonth(months: number): void {

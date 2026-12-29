@@ -1,0 +1,53 @@
+:host {
+  flex: 1;
+  display: flex;
+}
+
+.page {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: calc(24px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
+}
+
+.card {
+  width: 100%;
+  max-width: 380px;
+  padding: 24px;
+}
+
+.brand {
+  margin: 0 0 16px;
+  font: var(--mat-sys-headline-medium);
+  font-weight: 600;
+
+  span {
+    color: var(--fm-accent);
+  }
+}
+
+.lead {
+  margin: 0 0 16px;
+  color: var(--fm-text-muted);
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.note {
+  margin: 0;
+  color: var(--fm-text-muted);
+  font: var(--mat-sys-body-small);
+}
+
+.error {
+  margin: 0;
+  color: var(--mat-sys-error);
+}
+
+button[type='submit'] {
+  margin-top: 8px;
+}

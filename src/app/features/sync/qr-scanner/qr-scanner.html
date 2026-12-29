@@ -1,0 +1,18 @@
+<div class="frame" [class.off]="problem()">
+  <video #video muted playsinline></video>
+</div>
+
+@if (problem(); as message) {
+  <p class="problem" role="alert">{{ message }}</p>
+} @else {
+  <p class="hint">Irányítsd a kamerát a Mac képernyőjén lévő kódra.</p>
+}
+
+<div class="buttons">
+  <button matButton type="button" (click)="cancelled.emit()">Mégse</button>
+  <button matButton="outlined" type="button" (click)="photo.click()">
+    <mat-icon>photo_camera</mat-icon>
+    Fotó a kódról
+  </button>
+  <input #photo type="file" accept="image/*" hidden (change)="fromPhoto(photo)" />
+</div>

@@ -1,0 +1,78 @@
+<section class="card">
+  <h1 class="page-title">Szinkron a Mackel</h1>
+
+  @if (busy()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+
+  @if (mac(); as paired) {
+    @if (state() === 'removed') {
+      <p class="error" role="alert">
+        Ezt a készüléket eltávolították a Macen ({{ paired.name }}). Kapcsold össze újra.
+      </p>
+    } @else {
+      <div class="mac">
+        <mat-icon aria-hidden="true" [class.online]="state() === 'connected'">laptop_mac</mat-icon>
+        <div class="about">
+          <strong>{{ paired.name }}</strong>
+          <span>{{ state() === 'connected' ? 'Elérhető' : 'Most nem érhető el' }}</span>
+          <span>{{ lastSync() }}</span>
+        </div>
+      </div>
+
+      <button
+        class="main-button"
+        matButton="filled"
+        type="button"
+        [disabled]="busy()"
+        (click)="export()"
+      >
+        <mat-icon>upload</mat-icon>
+        Export a Macre
+      </button>
+    }
+  } @else {
+    <p class="page-lead">
+      Kapcsold össze ezt a készüléket a Mackel, és otthon egy gombbal átküldheted a naplót.
+    </p>
+  }
+
+  @if (!mac() || state() === 'removed') {
+    @if (scanning()) {
+      <fm-qr-scanner (found)="read($event)" (cancelled)="scanning.set(false)" />
+    } @else {
+      <mat-form-field>
+        <mat-label>A készülék neve</mat-label>
+        <input matInput type="text" autocomplete="off" [formControl]="name" />
+      </mat-form-field>
+
+      <button
+        class="main-button"
+        matButton="filled"
+        type="button"
+        [disabled]="busy()"
+        (click)="scan()"
+      >
+        <mat-icon>qr_code_scanner</mat-icon>
+        QR-kód beolvasása
+      </button>
+      <p class="page-lead">
+        A kódot a Mac mutatja: ott a Szinkron oldalon az „Új készülék összekapcsolása” gomb.
+      </p>
+    }
+  }
+
+  @if (done(); as message) {
+    <p class="done" role="status">{{ message }}</p>
+  }
+
+  @if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+</section>
+
+@if (mac()) {
+  <button class="unpair" matButton type="button" [disabled]="busy()" (click)="unpair()">
+    Leválasztás a Macről
+  </button>
+}

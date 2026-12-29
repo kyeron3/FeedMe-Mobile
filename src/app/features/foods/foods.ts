@@ -10,6 +10,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { FoodItemsApi } from '../../core/api/food-items-api';
 import { RecipesApi } from '../../core/api/recipes-api';
 import { FoodCategory, FoodItem, PagedResult, Recipe } from '../../core/api/models';
+import { onArrivals } from '../../core/store/on-arrivals';
 import { ConfirmDialog, ConfirmDialogData } from '../../shared/confirm-dialog/confirm-dialog';
 import { huPaginatorIntl } from '../../core/layout/hu-paginator-intl';
 import {
@@ -135,6 +136,12 @@ export class Foods {
     });
 
     this.loadCategories();
+
+    onArrivals(() => {
+      this.reload();
+      this.loadRecipes(this.search());
+      this.loadCategories();
+    });
   }
 
   protected load(query: {

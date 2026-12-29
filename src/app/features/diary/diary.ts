@@ -25,6 +25,7 @@ import { DiaryApi } from '../../core/api/diary-api';
 import { DailySummary } from '../../core/api/models';
 import { Notifications } from '../../core/notifications/notifications';
 import { injectCompact } from '../../shared/compact';
+import { onArrivals } from '../../core/store/on-arrivals';
 import { fromIsoDate, toIsoDate } from '../../shared/dates';
 import { AddEntryBar } from './add-entry-bar/add-entry-bar';
 import { CopyDayDialog, CopyDayDialogData } from './copy-day-dialog/copy-day-dialog';
@@ -221,6 +222,8 @@ export class Diary {
       const date = this.date();
       untracked(() => this.load(date));
     });
+
+    onArrivals(() => this.reload());
 
     // The box only exists once a target has been opened, so the focus has to wait for it to be
     // rendered rather than happening in the click handler.

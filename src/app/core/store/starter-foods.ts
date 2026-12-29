@@ -1,5 +1,5 @@
-import { ServingUnit } from '../api/models';
-import { FoodRecord } from './records';
+import type { ServingUnit } from '../api/models';
+import type { FoodRecord } from './records';
 
 type ServingSeed = [name: string, unit: ServingUnit, grams: number, isDefault?: true];
 

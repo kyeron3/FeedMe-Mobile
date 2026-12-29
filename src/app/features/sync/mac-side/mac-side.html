@@ -1,0 +1,84 @@
+<section class="card">
+  <div class="top">
+    <h1 class="page-title">Szinkron</h1>
+    <button
+      matButton="filled"
+      type="button"
+      [disabled]="busy() || !running() || devices().length === 0"
+      (click)="syncAll()"
+    >
+      <mat-icon>sync</mat-icon>
+      Szinkron
+    </button>
+  </div>
+
+  @if (busy()) {
+    <mat-progress-bar mode="indeterminate" />
+    <p class="page-lead">Keresem a készülékeket. Legyen nyitva rajtuk a FeedMe.</p>
+  }
+
+  @if (!running()) {
+    <p class="error" role="alert">Nem fut a FeedMe Mobile a Macen. Indítsd el újra.</p>
+  }
+
+  @if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+
+  @if (devices().length) {
+    <ul class="devices">
+      @for (device of devices(); track device.id) {
+        <li>
+          <mat-icon aria-hidden="true" [class.online]="device.online">smartphone</mat-icon>
+          <div class="about">
+            <strong>{{ device.name }}</strong>
+            <span>{{ device.state }}</span>
+            @if (device.result; as result) {
+              <span class="result" [class.ok]="result.ok" role="status">{{ result.text }}</span>
+            }
+          </div>
+          <button
+            matIconButton
+            type="button"
+            [attr.aria-label]="device.name + ' eltávolítása'"
+            title="Eltávolítás"
+            (click)="remove(device)"
+          >
+            <mat-icon>delete_outline</mat-icon>
+          </button>
+        </li>
+      }
+    </ul>
+  } @else {
+    <p class="page-lead">Még nincs összekapcsolt készülék.</p>
+  }
+</section>
+
+<section class="card">
+  @if (qr(); as code) {
+    <h2 class="section-title">Új készülék</h2>
+    <div class="pairing">
+      <div class="qr" role="img" aria-label="QR-kód az összekapcsoláshoz" [innerHTML]="code"></div>
+      <div>
+        <ol>
+          <li>A telefon legyen ugyanazon a Wi-Fin, mint a Mac.</li>
+          <li>Nyisd meg rajta a FeedMe-t, és lépj be.</li>
+          <li>Koppints fent a Szinkron ikonra, majd a „QR-kód beolvasása” gombra.</li>
+        </ol>
+        <p class="page-lead">A kód egy készülékhez jó, még {{ timeLeft() }} percig.</p>
+        <button matButton type="button" (click)="closeQr()">Mégse</button>
+      </div>
+    </div>
+  } @else {
+    <button
+      class="add"
+      matButton="outlined"
+      type="button"
+      [disabled]="!running()"
+      (click)="addDevice()"
+    >
+      <mat-icon>qr_code_2</mat-icon>
+      Új készülék összekapcsolása
+    </button>
+  }
+</section>

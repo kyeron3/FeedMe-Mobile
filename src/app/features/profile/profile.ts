@@ -13,7 +13,9 @@ import { debounceTime, of, switchMap } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { ProfileApi } from '../../core/api/profile-api';
 import { NutritionTargets, SaveProfileRequest, Sex } from '../../core/api/models';
+import { onArrivals } from '../../core/store/on-arrivals';
 import { toIsoDate } from '../../shared/dates';
+import { AccountCard } from './account-card/account-card';
 
 /** Wait after the last keystroke before recalculating. */
 const PREVIEW_DEBOUNCE_MS = 300;
@@ -27,6 +29,7 @@ const PREVIEW_DEBOUNCE_MS = 300;
  */
 @Component({
   imports: [
+    AccountCard,
     DecimalPipe,
     ReactiveFormsModule,
     MatButtonModule,
@@ -89,6 +92,10 @@ export class Profile {
 
   constructor() {
     this.load();
+    // The form is the page here, so what has been typed into it is not replaced.
+    onArrivals(() => {
+      if (this.form.pristine) this.load();
+    });
   }
 
   protected load(): void {

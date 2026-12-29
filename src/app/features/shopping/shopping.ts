@@ -10,6 +10,7 @@ import { RouterLink } from '@angular/router';
 import { MEAL_LABELS, SERVING_UNIT_LABELS } from '../../core/api/labels';
 import { ShoppingDay, ShoppingItem, ShoppingList } from '../../core/api/models';
 import { ShoppingApi } from '../../core/api/shopping-api';
+import { onArrivals } from '../../core/store/on-arrivals';
 import { addDays, fromIsoDate, toIsoDate, today } from '../../shared/dates';
 import { remembered } from '../../shared/remembered';
 import { entryAmountLabel } from '../../shared/entry-labels';
@@ -218,7 +219,7 @@ export class Shopping {
 
     // The list follows the picked days. Re-asked on every change rather than patched, because a
     // dish spread over two days adds up differently from either day on its own.
-    effect(() => {
+    const loadPicked = () => {
       const dates = [...this.selected()].sort();
 
       untracked(() => {
@@ -229,6 +230,12 @@ export class Shopping {
 
         this.loadList(dates);
       });
+    };
+
+    effect(loadPicked);
+    onArrivals(() => {
+      this.loadDays(this.start());
+      loadPicked();
     });
   }
 

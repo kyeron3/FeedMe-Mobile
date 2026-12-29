@@ -1,0 +1,46 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.frame {
+  align-self: center;
+  width: min(100%, 340px);
+  aspect-ratio: 1;
+  border: 2px solid var(--fm-accent);
+  border-radius: var(--fm-radius);
+  overflow: hidden;
+  background: #000;
+
+  &.off {
+    display: none;
+  }
+
+  video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+p {
+  margin: 0;
+  text-align: center;
+}
+
+.hint {
+  color: var(--fm-text-muted);
+}
+
+.problem {
+  color: var(--mat-sys-error);
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}

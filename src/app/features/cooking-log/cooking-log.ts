@@ -8,6 +8,7 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSelectModule } from '@angular/material/select';
 import { Recipe, SaveRecipeRequest } from '../../core/api/models';
 import { RecipesApi } from '../../core/api/recipes-api';
+import { onArrivals } from '../../core/store/on-arrivals';
 import { ConfirmDialog, ConfirmDialogData } from '../../shared/confirm-dialog/confirm-dialog';
 import { IngredientBar } from '../../shared/ingredient-bar/ingredient-bar';
 import { IngredientLine, linesOf } from '../../shared/ingredient-line';
@@ -140,6 +141,7 @@ export class CookingLog {
     });
 
     this.load();
+    onArrivals(() => this.load());
   }
 
   protected load(): void {

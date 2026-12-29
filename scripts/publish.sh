@@ -10,7 +10,7 @@ if [ -n "$(git status --porcelain)" ]; then
   exit 1
 fi
 
-npx ng test --watch=false
+npm test
 npx ng build
 
 out=dist/feedme-mobile/browser

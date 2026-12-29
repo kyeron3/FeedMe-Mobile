@@ -1,5 +1,15 @@
 <fm-notification-bar />
-<fm-header />
-<fm-update-bar />
-<fm-nav-bar />
-<fm-content-wrapper />
+
+@switch (account.state()) {
+  @case ('signed-in') {
+    <fm-header />
+    <fm-update-bar />
+    <fm-nav-bar />
+    <fm-content-wrapper />
+  }
+  @case ('checking') {}
+  @default {
+    <fm-update-bar />
+    <fm-sign-in />
+  }
+}

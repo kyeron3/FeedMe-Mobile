@@ -37,6 +37,11 @@ export const routes: Routes = [
     loadComponent: () => import('./features/profile/profile').then((m) => m.Profile),
   },
   {
+    path: 'szinkron',
+    title: 'Szinkron | FeedMe',
+    loadComponent: () => import('./features/sync/sync').then((m) => m.Sync),
+  },
+  {
     // Spelled out rather than "/fozesek": one letter apart from the page above it is a typo
     // waiting to happen, in the URL bar and in every link that points here.
     path: 'korabbi-fozesek',

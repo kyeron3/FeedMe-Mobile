@@ -3,7 +3,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
 import { Theme } from '../../theme/theme';
 
-/// Top bar: brand on the left, the theme switch and the settings on the right.
+/// Top bar: brand on the left, the theme switch, the sync and the settings on the right.
 @Component({
   imports: [MatIconModule, RouterLink],
   selector: 'fm-header',

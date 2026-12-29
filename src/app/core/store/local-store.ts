@@ -1,18 +1,17 @@
-import { inject, Service } from '@angular/core';
-import { defer, Observable, tap } from 'rxjs';
+import { inject, Service, signal } from '@angular/core';
+import { defer, firstValueFrom, Observable, tap } from 'rxjs';
 import { Notifications } from '../notifications/notifications';
+import { count, latest, newerOf, Tables } from '../sync/merge';
 import { LocalDatabase } from './local-database';
 import { LocalError } from './local-error';
 import { Changes, COLLECTION_NAMES, CollectionName, Collections, KEY_PATHS } from './records';
-
-type Tables = { [N in CollectionName]: Map<number | string, Collections[N]> };
 
 /**
  * Everything on the device, held in memory and written through to the database. A few years of
  * meals is a few thousand small records, so reading them all once is quicker than asking the
  * database again for every screen.
  *
- * The API services are its only callers; the pages do not know it exists.
+ * The API services and the sync are its only callers; the pages do not know it exists.
  */
 @Service()
 export class LocalStore {
@@ -31,6 +30,11 @@ export class LocalStore {
   private loading: Promise<void> | null = null;
 
   private clock = 0;
+
+  private readonly arrived = signal(0);
+
+  /** Goes up each time another device's changes were taken in, and what is on screen is old. */
+  readonly arrivals = this.arrived.asReadonly();
 
   /** The last piece of work in line. Each one starts when the one before it is done. */
   private queue: Promise<unknown> = Promise.resolve();
@@ -83,6 +87,30 @@ export class LocalStore {
     return [...this.tables[name].values()].filter((record) => !record.deleted);
   }
 
+  /** A look at everything at once, deleted records included. For the sync. */
+  look<T>(at: (tables: Tables) => T): Promise<T> {
+    return firstValueFrom(this.run(() => at(this.tables)));
+  }
+
+  /**
+   * Takes in what another device sent, where it is newer than what is here, and returns how many
+   * records that was. `stored`: they are in the database already, only the memory is behind.
+   */
+  receive(changes: Changes, stored = false): Promise<number> {
+    return firstValueFrom(
+      this.run(async () => {
+        const news = newerOf(this.tables, changes, KEY_PATHS);
+        const size = count(news);
+        if (size === 0) return 0;
+
+        if (stored) this.apply(news);
+        else await this.commit(news);
+        this.arrived.update((n) => n + 1);
+        return size;
+      }),
+    );
+  }
+
   /** Database first, memory second: what is on screen is then never ahead of what is saved. */
   async commit(changes: Changes): Promise<void> {
     await this.database.write(changes);
@@ -104,6 +132,10 @@ export class LocalStore {
 
   private apply(changes: Changes): void {
     for (const name of COLLECTION_NAMES) this.applyTo(name, changes);
+
+    // Whatever is edited here from now on is later than this, even if the clock of the device it
+    // came from is ahead of ours. Otherwise the edit would lose to the state it replaced.
+    this.clock = Math.max(this.clock, latest(changes));
   }
 
   private applyTo<N extends CollectionName>(name: N, changes: Changes): void {
