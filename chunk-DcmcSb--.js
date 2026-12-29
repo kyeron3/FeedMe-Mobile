@@ -1,0 +1,1 @@
+import{$t as Xb,en as Xs,qn as h,qr as ro}from"./chunk-DOwxK7Tj.js";function l(c){let r=h(Xb),o=r.arrivals();Xs(()=>{let t=r.arrivals();t!==o&&(o=t,ro(c))})}export{l as t};

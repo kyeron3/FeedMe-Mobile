@@ -1,0 +1,1 @@
+import{_r as ky}from"./chunk-DOwxK7Tj.js";function o(r,m){let n=t=>ky(t,m,`1.0-2`);if(r.servings)return`${n(r.servings)} adag`;let i=n(r.quantityGrams??0);return r.servingName&&r.servingCount?`${n(r.servingCount)} \xD7 ${r.servingName} (${i} g)`:`${i} g`}export{o as t};
