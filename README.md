@@ -18,9 +18,12 @@ npm run build      # dist/feedme-mobile/browser
 A kész mappa bármilyen sima fájlkiszolgálóról megy, almappából is. A telepítéshez és az offline
 működéshez HTTPS cím kell (vagy `localhost`).
 
+Kitenni a webre: `npm run release`. Lefuttatja a teszteket, buildel, és a kész fájlokat a `gh-pages`
+ágra teszi, ahonnan a GitHub Pages kiszolgálja.
+
 ## Telepítés iPhone-ra és iPadre
 
-Safariban nyisd meg a címet, majd Megosztás → Főképernyőhöz adás. Onnantól az ikonról indul.
+Safariban nyisd meg a <https://kyeron3.github.io/FeedMe-Mobile/> címet, majd Megosztás → Főképernyőhöz adás. Onnantól az ikonról indul.
 
 A kezdőképernyős app külön tárolót kap, nem azt, amit a Safari lap használ. Ezért az első adatot
 már az ikonról indítva érdemes felvinni. Az ikon törlésével az adat is törlődik.
